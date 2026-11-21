@@ -35,6 +35,7 @@ import {
 } from "../components/threadActionMenu.logic";
 import { titleRegenerationToast } from "../components/threadTitleRegenerationToast";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { copyThreadMarkdown } from "../lib/copyThreadMarkdown";
 import { copyThreadReference } from "../lib/copyThreadReference";
 import { popOutThread } from "../threadPopoutActions";
 import { closeThreadPopout, isThreadPoppedOut, threadPopoutsSupported } from "../threadPopoutStore";
@@ -389,6 +390,13 @@ export function useThreadActionMenu(input: {
           return;
         case "copy-thread-id":
           copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+          return;
+        case "copy-conversation":
+        case "copy-full-chat":
+          void copyThreadMarkdown(
+            threadRef,
+            action === "copy-conversation" ? "conversation" : "full",
+          );
           return;
         case "archive": {
           if (confirmThreadArchive) {

@@ -34,6 +34,8 @@ export type ThreadActionMenuId =
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "copy-conversation"
+  | "copy-full-chat"
   | "archive"
   | "delete";
 
@@ -176,6 +178,8 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "copy-branch",
     "copy-thread",
     "copy-thread-id",
+    "copy-conversation",
+    "copy-full-chat",
   ].includes(action);
 }
 
@@ -313,6 +317,17 @@ function copyChildren(
       label: resolve(msg({ context: "copy the file path" })`Path`),
       icon: "folder",
       separatorBefore: !branch,
+    },
+    {
+      id: "copy-conversation",
+      label: resolve(msg({ context: "copy user messages and replies" })`Conversation`),
+      icon: "messages-square",
+      separatorBefore: true,
+    },
+    {
+      id: "copy-full-chat",
+      label: resolve(msg({ context: "copy messages, thinking and tool activity" })`Full chat`),
+      icon: "file-text",
     },
   ];
 }
