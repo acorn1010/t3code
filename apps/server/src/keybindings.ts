@@ -114,6 +114,12 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
       when: "composerFocus && draftThreadRoute",
     },
   },
+  // Takes the key that RETIRED_DEFAULT_KEYBINDINGS frees from chat.newWithoutProject.
+  {
+    id: "chat.newLocal:mod+alt+n",
+    alongside: { key: "mod+shift+n", command: "chat.newLocal", when: "!terminalFocus" },
+    rule: { key: "mod+alt+n", command: "chat.newLocal", when: "!terminalFocus" },
+  },
 ];
 
 // Defaults that gave their shortcut to another command. A config that still
@@ -125,6 +131,10 @@ const RETIRED_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   {
     id: "theme.select:mod+alt+a",
     rule: { key: "mod+alt+a", command: "theme.select", when: "!terminalFocus" },
+  },
+  {
+    id: "chat.newWithoutProject:mod+alt+n",
+    rule: { key: "mod+alt+n", command: "chat.newWithoutProject", when: "!terminalFocus" },
   },
 ];
 
