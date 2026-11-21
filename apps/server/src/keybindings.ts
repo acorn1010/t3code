@@ -146,6 +146,18 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   },
 ];
 
+// Defaults that gave their shortcut to another command. A config that still
+// holds the old rule unchanged drops it once, so the new default can take the key.
+const RETIRED_DEFAULT_KEYBINDINGS: ReadonlyArray<{
+  readonly id: string;
+  readonly rule: KeybindingRule;
+}> = [
+  {
+    id: "theme.select:mod+alt+a",
+    rule: { key: "mod+alt+a", command: "theme.select", when: "!terminalFocus" },
+  },
+];
+
 function keybindingShortcutContext(rule: KeybindingRule): string | null {
   const parsed = parseKeybindingShortcut(rule.key);
   if (!parsed) return null;
@@ -511,13 +523,17 @@ const make = Effect.gen(function* () {
       const pendingLateDefaults = LATE_DEFAULT_KEYBINDINGS.filter(
         (late) => !appliedMigrationIds.has(late.id),
       );
+      const pendingRetiredDefaults = RETIRED_DEFAULT_KEYBINDINGS.filter(
+        (retired) => !appliedMigrationIds.has(retired.id),
+      );
       const configExists = yield* readConfigExists;
       if (!configExists) {
         yield* writeConfigAtomically(DEFAULT_KEYBINDINGS);
-        if (pendingLateDefaults.length > 0) {
+        if (pendingLateDefaults.length > 0 || pendingRetiredDefaults.length > 0) {
           yield* recordAppliedMigrations([
             ...appliedMigrationIds,
             ...LATE_DEFAULT_KEYBINDINGS.map((late) => late.id),
+            ...RETIRED_DEFAULT_KEYBINDINGS.map((retired) => retired.id),
           ]);
         }
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
@@ -536,7 +552,12 @@ const make = Effect.gen(function* () {
         yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
         return;
       }
-      const customConfig = runtimeConfig.keybindings;
+      const isPendingRetiredDefault = (entry: KeybindingRule) =>
+        pendingRetiredDefaults.some((retired) => isSameKeybindingRule(entry, retired.rule));
+      const customConfig = runtimeConfig.keybindings.filter(
+        (entry) => !isPendingRetiredDefault(entry),
+      );
+      const removedRetiredDefault = customConfig.length < runtimeConfig.keybindings.length;
       const existingCommands = new Set(customConfig.map((entry) => entry.command));
       const missingDefaults: KeybindingRule[] = [];
       const shortcutConflictWarnings: Array<{
@@ -616,22 +637,26 @@ const make = Effect.gen(function* () {
       const replacements = matchedDefaults.filter(
         ({ add, replaceWith }) => replaceWith && (!add || defaultsToAppend.includes(add)),
       );
-      if (defaultsToAppend.length > 0 || replacements.length > 0) {
+      if (defaultsToAppend.length > 0 || replacements.length > 0 || removedRetiredDefault) {
         // With no issues every entry decoded, so the written-back raw entries line up by index.
-        const updatedConfig = customConfig.map(
-          (entry, index) =>
-            replacements.find((late) => isSameKeybindingRule(entry, late.match))?.replaceWith ??
-            runtimeConfig.entries[index],
+        const updatedConfig = runtimeConfig.keybindings.flatMap((entry, index) =>
+          isPendingRetiredDefault(entry)
+            ? []
+            : [
+                replacements.find((late) => isSameKeybindingRule(entry, late.match))
+                  ?.replaceWith ?? runtimeConfig.entries[index],
+              ],
         );
         yield* writeConfigAtomically([...defaultsToAppend, ...updatedConfig]);
       }
       const settledLateDefaults = pendingLateDefaults.filter(
         (late) => !late.add || !skippedDefaults.includes(late.add),
       );
-      if (settledLateDefaults.length > 0) {
+      if (settledLateDefaults.length > 0 || pendingRetiredDefaults.length > 0) {
         yield* recordAppliedMigrations([
           ...appliedMigrationIds,
           ...settledLateDefaults.map((late) => late.id),
+          ...pendingRetiredDefaults.map((retired) => retired.id),
         ]);
       }
       yield* Cache.invalidate(resolvedConfigCache, resolvedConfigCacheKey);
