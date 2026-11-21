@@ -115,6 +115,11 @@ const DELAY_CAP_MS = delayCapSetting >= 0 ? delayCapSetting : Infinity;
 const MAX_RECORDED_DELAY_MS = Math.min(2_000, DELAY_CAP_MS);
 const MAX_BACKGROUND_DELAY_MS = Math.min(60_000, DELAY_CAP_MS);
 const WORDS_PER_CHUNK = 3;
+// Made-up but realistic usage, so dev servers show the context ring and output speed.
+const CONTEXT_WINDOW_TOKENS = 200_000;
+const SESSION_START_TOKENS = 18_000;
+const TOOL_RESULT_TOKENS = 1_500;
+const CHARS_PER_TOKEN = 4;
 
 function isReplayedFrame(frame: LogicalFrame, protocolV2: boolean): boolean {
   if (frame.kind === "request") return REPLAYED_REQUESTS.has(frame.method);
@@ -246,6 +251,7 @@ function runAgent(): void {
       cwd: string;
       model: string;
       promptCount: number;
+      contextTokens: number;
       cancel: (() => void) | undefined;
       /** Stops work a v2 turn left running. */
       readonly background: AbortController;
@@ -277,6 +283,7 @@ function runAgent(): void {
     frames: ReadonlyArray<ReplayFrame>,
     signal: AbortSignal,
     live: { readonly sessionId: string; readonly workspace: string; readonly turnKey: string },
+    output: { chars: number; toolCalls: number },
     maxDelayMs = MAX_RECORDED_DELAY_MS,
   ): Promise<"cancelled" | undefined> => {
     for (const recorded of frames) {
@@ -307,7 +314,13 @@ function runAgent(): void {
         });
         return;
       }
-      const params = frame.params as { update: { sessionUpdate: string; content?: unknown } };
+      const params = frame.params as {
+        update: { sessionUpdate: string; content?: unknown; rawInput?: unknown };
+      };
+      if (params.update.sessionUpdate === "tool_call") {
+        output.toolCalls += 1;
+        output.chars += JSON.stringify(params.update.rawInput ?? {}).length;
+      }
       const content = params.update.content as { type?: string; text?: string } | undefined;
       const text =
         (params.update.sessionUpdate === "agent_message_chunk" ||
@@ -321,6 +334,7 @@ function runAgent(): void {
       for (const [index, chunk] of chunks.entries()) {
         await sleep(index === 0 ? firstDelay : CHUNK_DELAY_MS, signal, maxDelayMs);
         if (signal.aborted) return;
+        output.chars += chunk?.length ?? 0;
         send({
           method: frame.method,
           params:
@@ -347,6 +361,7 @@ function runAgent(): void {
       cwd: typeof cwd === "string" ? cwd : process.cwd(),
       model: defaultScenario.id,
       promptCount: 0,
+      contextTokens: SESSION_START_TOKENS,
       cancel: undefined,
       background: new AbortController(),
     });
@@ -433,9 +448,10 @@ function runAgent(): void {
           sendUpdate(sessionId, { sessionUpdate: "state_update", state: "running" });
         }
         let ended: "cancelled" | undefined;
+        const output = { chars: 0, toolCalls: 0 };
         try {
           if (turn !== undefined) {
-            ended = await playTurn(sessionId, turn.frames, controller.signal, live);
+            ended = await playTurn(sessionId, turn.frames, controller.signal, live, output);
           }
         } finally {
           session.cancel = undefined;
@@ -444,7 +460,24 @@ function runAgent(): void {
           controller.signal.aborted || ended === "cancelled"
             ? "cancelled"
             : (turn?.stopReason ?? "end_turn");
-        if (!PROTOCOL_V2) return { stopReason };
+        let usage: { inputTokens: number; outputTokens: number; totalTokens: number } | undefined;
+        if (stopReason !== "cancelled") {
+          const inputTokens =
+            session.contextTokens +
+            Math.ceil(JSON.stringify(params.prompt ?? []).length / CHARS_PER_TOKEN);
+          const outputTokens = Math.ceil(output.chars / CHARS_PER_TOKEN);
+          session.contextTokens = Math.min(
+            CONTEXT_WINDOW_TOKENS,
+            inputTokens + outputTokens + output.toolCalls * TOOL_RESULT_TOKENS,
+          );
+          sendUpdate(sessionId, {
+            sessionUpdate: "usage_update",
+            used: session.contextTokens,
+            size: CONTEXT_WINDOW_TOKENS,
+          });
+          usage = { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens };
+        }
+        if (!PROTOCOL_V2) return { stopReason, ...(usage === undefined ? {} : { usage }) };
         const last = turn?.frames.at(-1)?.frame.params as
           | { update?: { sessionUpdate?: unknown; state?: unknown } }
           | undefined;
@@ -467,6 +500,7 @@ function runAgent(): void {
             ),
             session.background.signal,
             live,
+            { chars: 0, toolCalls: 0 },
             MAX_BACKGROUND_DELAY_MS,
           );
         }
