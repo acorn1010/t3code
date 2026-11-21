@@ -191,9 +191,10 @@ field gets its own undo back. Terminals always keep their native shortcut.
 through the pages you have visited, like a browser's back and forward buttons.
 
 `chat.new` may ask you to choose a project when there is more than one.
-`chat.newLocal` skips that chooser. Both use your
-[new-thread defaults](./thread-sidebar.md#start-a-thread). `chat.newWithoutProject`
-(`mod+alt+n`) starts a thread [without a project](./thread-sidebar.md#start-without-a-project).
+`chat.newLocal` (`mod+shift+n` or `mod+alt+n`) skips that chooser and keeps the open
+thread's project. Both use your [new-thread defaults](./thread-sidebar.md#start-a-thread).
+`chat.newWithoutProject` has no default key. It starts a thread
+[without a project](./thread-sidebar.md#start-without-a-project).
 
 ## Reserved shortcuts
 
