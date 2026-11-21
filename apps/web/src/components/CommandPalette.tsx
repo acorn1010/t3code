@@ -67,6 +67,7 @@ import {
   ChevronRightIcon,
   CornerLeftUpIcon,
   FileSearchIcon,
+  FileTextIcon,
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
@@ -74,6 +75,7 @@ import {
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
+  MessagesSquareIcon,
   PaletteIcon,
   RotateCcwIcon,
   SettingsIcon,
@@ -105,6 +107,7 @@ import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useOpenPanelPullRequestUrl } from "../hooks/useOpenPanelPullRequestUrl";
+import { copyThreadMarkdown } from "../lib/copyThreadMarkdown";
 import { copyThreadReference } from "../lib/copyThreadReference";
 import { goToNextThreadNeedingYou } from "../shortcuts/nextThreadNeedingYou";
 import {
@@ -1505,6 +1508,28 @@ function OpenCommandPaletteDialog(props: {
       shortcutCommand: "thread.copyReference",
       run: copyActiveThreadReference,
     });
+  }
+
+  if (activeThread !== null) {
+    const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
+    actionItems.push(
+      {
+        kind: "action",
+        value: "action:copy-conversation",
+        searchTerms: ["copy", "chat", "conversation", "messages", "markdown", "export"],
+        title: gt("Copy conversation"),
+        icon: <MessagesSquareIcon className={ITEM_ICON_CLASS} />,
+        run: () => copyThreadMarkdown(threadRef, "conversation"),
+      },
+      {
+        kind: "action",
+        value: "action:copy-full-chat",
+        searchTerms: ["copy", "chat", "full", "thinking", "tools", "markdown", "export"],
+        title: gt("Copy full chat"),
+        icon: <FileTextIcon className={ITEM_ICON_CLASS} />,
+        run: () => copyThreadMarkdown(threadRef, "full"),
+      },
+    );
   }
 
   if (

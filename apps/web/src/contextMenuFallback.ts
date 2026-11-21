@@ -76,6 +76,32 @@ const ICON_PATHS: Record<string, ReadonlyArray<{ tag: string; attrs: Record<stri
       },
     },
   ],
+  "messages-square": [
+    {
+      tag: "path",
+      attrs: {
+        d: "M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z",
+      },
+    },
+    {
+      tag: "path",
+      attrs: {
+        d: "M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1",
+      },
+    },
+  ],
+  "file-text": [
+    {
+      tag: "path",
+      attrs: {
+        d: "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+      },
+    },
+    { tag: "path", attrs: { d: "M14 2v5a1 1 0 0 0 1 1h5" } },
+    { tag: "path", attrs: { d: "M10 9H8" } },
+    { tag: "path", attrs: { d: "M16 13H8" } },
+    { tag: "path", attrs: { d: "M16 17H8" } },
+  ],
   "message-square-plus": [
     {
       tag: "path",
