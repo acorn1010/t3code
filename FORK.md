@@ -21,6 +21,10 @@ with the ones that need you first.
 - **`Ctrl+Alt+A` (`Cmd+Alt+A`) goes to the next thread that needs you.** It is also in the command
   palette. With nothing waiting, a toast says "No thread needs you". This key opened the theme
   picker upstream. The theme picker is still in the palette.
+- **`Ctrl+Alt+N` (`Cmd+Alt+N`) starts a new thread in the current project**, like `Ctrl+Shift+N`.
+  Upstream used it for a thread without a project, which is still in the command palette.
+- **The header's project name on a new thread opens a project dropdown**, the same one as under
+  the heading. Picking a project moves the draft there.
 - **Copy a whole chat as Markdown** from the thread header, the thread menu, the command palette
   or Settings > Archive. "Copy conversation" has only messages. "Copy full chat" adds thinking,
   commands, file changes and questions. Older history and archived threads are included.
