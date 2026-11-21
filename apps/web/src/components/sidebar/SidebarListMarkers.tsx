@@ -80,6 +80,8 @@ export function SidebarDragBoundary(props: {
   label: string;
   visible: boolean;
   isDropTarget: boolean;
+  /** A hairline that ends the "Needs you" shelf. It takes no height, so drag math is unchanged. */
+  showsRule?: boolean;
 }) {
   return (
     <SortableSidebarMarker
@@ -87,6 +89,9 @@ export function SidebarDragBoundary(props: {
       data-testid={`sidebar-${props.marker}`}
       className="pointer-events-none relative mx-0.5 -mb-px h-0"
     >
+      {props.showsRule && !props.visible ? (
+        <div aria-hidden className="absolute inset-x-2 top-0 h-px bg-sidebar-foreground/10" />
+      ) : null}
       {props.visible ? (
         <div className="sidebar-drag-boundary-label absolute inset-x-2 top-1 flex h-4 items-center gap-2">
           <span
@@ -106,6 +111,24 @@ export function SidebarDragBoundary(props: {
           />
         </div>
       ) : null}
+    </SortableSidebarMarker>
+  );
+}
+
+/** Not collapsible: hiding the threads that wait on the user would defeat the shelf. */
+export function SidebarAttentionHeader(props: { label: string; count: number }) {
+  return (
+    <SortableSidebarMarker
+      marker="attention-header"
+      data-testid="sidebar-attention-header"
+      className="relative mx-0.5 h-8"
+    >
+      <div className="flex h-8 w-full items-center gap-2 px-2 text-xs font-semibold text-warning-foreground">
+        <span className="min-w-0 flex-1 truncate">{props.label}</span>
+        <span className="rounded-full bg-warning/16 px-1.5 leading-4 tabular-nums">
+          {props.count}
+        </span>
+      </div>
     </SortableSidebarMarker>
   );
 }

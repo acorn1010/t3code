@@ -530,6 +530,23 @@ describe("sidebar drag projection", () => {
     expect(byTime.get("w")).toEqual(stationary);
   });
 
+  it("keeps the Needs you shelf still at the top while a pinned row moves", () => {
+    const items = [
+      marker("attention-header"),
+      thread("n", "attention"),
+      pinnedHeader,
+      thread("p", "pinned"),
+      divider,
+      thread("a", "active"),
+      settledHeader,
+      marker("settled-placeholder"),
+    ];
+    const result = preview({ items, settledOrder: [], settledExpanded: false }, "p", "a");
+    expect(result.get(sidebarMarkerId("attention-header"))).toEqual(stationary);
+    expect(result.get("n")).toEqual(stationary);
+    expect(result.get("a")?.y).toBe(-83);
+  });
+
   it("updates the projection when the target or measured geometry changes", () => {
     const strategy = createSidebarSortingStrategy({
       items: pinned,
