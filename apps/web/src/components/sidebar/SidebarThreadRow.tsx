@@ -911,9 +911,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             }
           : status === "input"
             ? {
-                label: gt("Input", { $context: "thread status: needs user input" }),
+                label: gt("Question", { $context: "thread status: needs user input" }),
                 icon: "input" as const,
-                className: "text-indigo-600 dark:text-indigo-300",
+                className: "text-warning-foreground",
               }
             : status === "request"
               ? {
@@ -960,6 +960,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }
       : runStatus;
   const isWokeStatus = topStatus?.icon === "woke";
+  // A row that waits on the user keeps its label on hover: settling or snoozing it is not the next step.
+  const holdsStatusOnHover = status === "approval" || status === "input" || status === "request";
 
   const branchMismatch = resolveLocalCheckoutBranchMismatch({
     effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
@@ -1943,7 +1945,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       data-thread-item={threadKey}
       {...sortableRootProps}
       {...(fileDropHandlers ?? {})}
-      // The hints are the rendered heights inside py-0.5. Revealing the open thread measures rows
+      // The hint is the rendered height inside py-0.5. Revealing the open thread measures rows
       // that have not rendered yet, so a hint off by a pixel lands it a pixel short per row above.
       className={cn(
         "list-none py-0.5 [content-visibility:auto]",
@@ -2021,7 +2023,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               >
                 <span
                   className={cn(
-                    isWokeStatus && statusInSlot && !pendingSync
+                    (isWokeStatus || holdsStatusOnHover) && statusInSlot && !pendingSync
                       ? "pointer-events-auto"
                       : "pointer-events-none group-has-[:focus-visible]/sidebar-status-slot:absolute group-has-[:focus-visible]/sidebar-status-slot:right-0 group-has-[:focus-visible]/sidebar-status-slot:opacity-0 group-any-hover/sidebar-row:absolute group-any-hover/sidebar-row:right-0 group-any-hover/sidebar-row:opacity-0",
                     "flex items-center self-center justify-self-end tabular-nums text-secondary-label",
@@ -2034,7 +2036,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
                   ) : null}
                 </span>
-                {props.settlementSupported || showSnoozeButton || hasUnsentDraft ? (
+                {!holdsStatusOnHover &&
+                (props.settlementSupported || showSnoozeButton || hasUnsentDraft) ? (
                   <span
                     className={cn(
                       // Mouse clicks leave Settle focused; focus-within would pin controls over

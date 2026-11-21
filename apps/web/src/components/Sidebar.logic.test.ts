@@ -40,6 +40,7 @@ import {
   groupSidebarThreadsByProject,
   resolveSidebarFolderDot,
   sidebarFolderExpansionKeys,
+  sidebarThreadNeedsUser,
   withoutRemovedCheckout,
 } from "./Sidebar.logic";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
@@ -290,6 +291,16 @@ describe("resolveSidebarThreadStatus", () => {
         isSelected: false,
       }),
     ).toBe(false);
+    // A read approval still waits on the user, so it stays bright.
+    expect(
+      shouldRecedeSidebarThread({
+        status: "approval",
+        isUnread: false,
+        isWoke: false,
+        isActive: false,
+        isSelected: false,
+      }),
+    ).toBe(false);
   });
 
   it("reports worktree setup as preparing, and failed only while the latest run failed", () => {
@@ -376,6 +387,25 @@ describe("resolveSidebarRowStatus", () => {
       };
       expect(hasUnseenCompletion(stopped)).toBe(false);
       expect(resolveThreadStatusPill({ thread: stopped })).toBeNull();
+    }
+  });
+
+  it("puts a row on the Needs you shelf only while it waits on the user", () => {
+    const opened = { ...failed, lastVisitedAt: "2026-03-09T10:06:00.000Z" };
+    const ready = { ...opened, runtime: null, latestRun: makeLatestRun() };
+    const cases = [
+      [{ ...ready, hasPendingApprovals: true }, true],
+      [{ ...ready, hasPendingUserInput: true }, true],
+      [{ ...ready, pendingSubagentRequest: "user_input" as const }, true],
+      [{ ...ready, pendingGuestMessageCount: 1 }, true],
+      [{ ...opened, runtime: { ...failedRuntime, lastErrorClass: "usage_limit" as const } }, true],
+      [{ ...failed, lastVisitedAt: undefined }, true],
+      [opened, false],
+      [{ ...ready, runtime: { ...failedRuntime, status: "running" as const } }, false],
+      [ready, false],
+    ] as const;
+    for (const [thread, needsUser] of cases) {
+      expect(sidebarThreadNeedsUser(thread)).toBe(needsUser);
     }
   });
 });
@@ -509,10 +539,10 @@ describe("resolveThreadStatusPill", () => {
     const thread = { ...baseThread, connectionPhase: "reconnecting" as const };
     expect(
       resolveThreadStatusPill({ thread: { ...thread, hasPendingApprovals: true } })?.label,
-    ).toBe("Pending Approval");
+    ).toBe("Needs approval");
     expect(
       resolveThreadStatusPill({ thread: { ...thread, hasPendingUserInput: true } })?.label,
-    ).toBe("Awaiting Input");
+    ).toBe("Needs answer");
     for (const status of ["failed", "completed", "cancelled", "interrupted", "idle"] as const) {
       const online = {
         ...baseThread,
@@ -524,6 +554,15 @@ describe("resolveThreadStatusPill", () => {
         resolveThreadStatusPill({ thread: online }),
       );
     }
+  });
+
+  it("shows approvals and questions in plain amber words", () => {
+    expect(
+      resolveThreadStatusPill({ thread: { ...baseThread, hasPendingApprovals: true } }),
+    ).toMatchObject({ label: "Needs approval", colorClass: expect.stringContaining("amber") });
+    expect(
+      resolveThreadStatusPill({ thread: { ...baseThread, hasPendingUserInput: true } }),
+    ).toMatchObject({ label: "Needs answer", colorClass: expect.stringContaining("amber") });
   });
 
   it("shows an active thread wait without a pulse and resumes Working when it ends", () => {
@@ -1248,6 +1287,33 @@ describe("Working shelf (beta)", () => {
         activeOrder: ["a1", "a2", "p1"],
       });
       expect(resolveSidebarDropVerb("active", "working")).toBeNull();
+    });
+
+    it("never drops into the Needs you shelf, and keeps its rows out of the pin order", () => {
+      const withShelf = [marker("attention-header"), row("n1", "attention"), ...items];
+      expect(resolveSidebarDropTarget(withShelf, "a1", "n1")).toBeNull();
+      expect(
+        resolveSidebarDropTarget(withShelf, "a1", "sidebar-marker-attention-header"),
+      ).toBeNull();
+      expect(resolveSidebarDropTarget(withShelf, "a1", "p1")).toEqual({
+        section: "pinned",
+        pinnedOrder: ["a1", "p1"],
+        activeOrder: ["a2"],
+      });
+      expect(resolveSidebarDropVerb("pinned", "attention")).toBeNull();
+      const target = resolveSidebarDropTarget(withShelf, "n1", "a2");
+      expect(target?.section).toBe("active");
+      expect(
+        planSidebarThreadDrop({
+          activeKey: "n1",
+          activeSection: "attention",
+          target: target!,
+          pinnedOrder: ["p1"],
+          pinnedKeysById: new Map([["p1", "m"]]),
+          activeOrder: ["a1", "a2"],
+          activeKeysById: new Map(),
+        }),
+      ).toEqual({ kind: "none" });
     });
 
     it.each([
