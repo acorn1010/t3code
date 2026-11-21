@@ -18,7 +18,7 @@ import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
-import { Minimize2Icon, XIcon } from "lucide-react";
+import { MessageCircleQuestionIcon, Minimize2Icon, ShieldQuestionIcon, XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
@@ -342,21 +342,29 @@ function ExpandedWorkGroupEntries({
 const workEntryKey = (entry: TimelineWorkEntry) => entry.id;
 
 export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "working" }> }) {
-  const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
+  const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup, awaitingUser } =
     use(TimelineRowActivityCtx);
   const compacting = row.compacting === true || isCompacting;
-  const shimmer = isPreparingWorktree || compacting;
-  const label = isPreparingWorktree ? (
-    <T>Setting up worktree…</T>
-  ) : compacting ? (
-    <CompactingLabel createdAt={row.createdAt} />
-  ) : row.createdAt ? (
-    <T>
-      Working for <WorkingTimer createdAt={row.createdAt} />
-    </T>
-  ) : (
-    <T>Working...</T>
-  );
+  const shimmer = awaitingUser === null && (isPreparingWorktree || compacting);
+  const AwaitingIcon = awaitingUser === "approval" ? ShieldQuestionIcon : MessageCircleQuestionIcon;
+  // The turn is paused on the user, so the timer stops and the header says so.
+  const label =
+    awaitingUser !== null ? (
+      <span className="inline-flex items-center gap-1.5 text-warning-foreground">
+        <AwaitingIcon className="size-3.5 shrink-0" aria-hidden />
+        <T>Waiting for you</T>
+      </span>
+    ) : isPreparingWorktree ? (
+      <T>Setting up worktree…</T>
+    ) : compacting ? (
+      <CompactingLabel createdAt={row.createdAt} />
+    ) : row.createdAt ? (
+      <T>
+        Working for <WorkingTimer createdAt={row.createdAt} />
+      </T>
+    ) : (
+      <T>Working...</T>
+    );
   return (
     <div className="border-b border-border/60 pb-2 pt-1">
       <div className="flex h-6 min-w-0 items-baseline gap-2 px-1 text-sm leading-relaxed text-muted-foreground tabular-nums">
