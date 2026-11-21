@@ -31,6 +31,7 @@ import {
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
+import { ComposerUsageReadouts } from "./ComposerUsageReadouts";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -87,6 +88,8 @@ export function ComposerControlsBar(props: {
   onModelPickerOpenChange: (open: boolean) => void;
   modelPickerIconClassName: string | undefined;
   getModelDisabledReason: ChatComposerProps["getModelDisabledReason"];
+  contextWindow: ChatComposerProps["contextWindow"];
+  outputSpeed: ChatComposerProps["outputSpeed"];
 }) {
   const {
     environmentId,
@@ -265,6 +268,11 @@ export function ComposerControlsBar(props: {
     </ComposerControl>
   ) : (
     <>
+      <ComposerUsageReadouts
+        contextWindow={props.contextWindow}
+        outputSpeed={props.outputSpeed}
+        size={controlSize}
+      />
       {composerModelPicker}
 
       <>
