@@ -4,7 +4,7 @@ import { resolveEnvironmentMachineKind, type ScopedProjectRef } from "@t3tools/c
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
-import { FolderPlusIcon } from "lucide-react";
+import { ChevronDownIcon, FolderPlusIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
@@ -59,12 +59,15 @@ interface DraftHeroHeadlineProps {
   readonly draftId: DraftId | null;
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectTitle: string | null;
+  /** "breadcrumb" renders only the project picker, styled for the thread header. */
+  readonly variant?: "hero" | "breadcrumb";
 }
 
 export function DraftHeroHeadline({
   draftId,
   activeProjectRef,
   activeProjectTitle,
+  variant = "hero",
 }: DraftHeroHeadlineProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -222,28 +225,46 @@ export function DraftHeroHeadline({
       }}
     >
       <Tooltip>
-        <TooltipTrigger
-          render={
-            <ComboboxTrigger
-              render={<InlineButton tone="picker" />}
-              data-draft-project-trigger=""
-              className="pointer-events-auto min-w-0 max-w-full align-baseline"
-            />
-          }
-        >
-          <DraftProjectName
-            value={
-              isScratchDraft ? gt("No project") : (activeProjectTitle ?? gt("Choose a project"))
+        {variant === "breadcrumb" ? (
+          <TooltipTrigger
+            render={
+              <ComboboxTrigger
+                render={<button type="button" />}
+                aria-label={gt("Choose a project")}
+                className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              />
             }
-            singleLine
-          />
-        </TooltipTrigger>
+          >
+            {activeProject ? <ProjectFavicon project={activeProject} className="size-3.5" /> : null}
+            <span className="truncate">
+              {isScratchDraft ? gt("No project") : (activeProjectTitle ?? gt("Choose a project"))}
+            </span>
+            <ChevronDownIcon aria-hidden className="size-3 shrink-0 opacity-60" />
+          </TooltipTrigger>
+        ) : (
+          <TooltipTrigger
+            render={
+              <ComboboxTrigger
+                render={<InlineButton tone="picker" />}
+                data-draft-project-trigger=""
+                className="pointer-events-auto min-w-0 max-w-full align-baseline"
+              />
+            }
+          >
+            <DraftProjectName
+              value={
+                isScratchDraft ? gt("No project") : (activeProjectTitle ?? gt("Choose a project"))
+              }
+              singleLine
+            />
+          </TooltipTrigger>
+        )}
         {activeProjectTitle && !isScratchDraft ? (
           <TooltipPopup side="top">{activeProjectTitle}</TooltipPopup>
         ) : null}
       </Tooltip>
       <ComboboxPopup
-        align="center"
+        align={variant === "breadcrumb" ? "start" : "center"}
         className="w-72 overflow-hidden"
         render={<TooltipScrollDismissArea holdPositionOnExit />}
       >
@@ -316,6 +337,10 @@ export function DraftHeroHeadline({
       <DraftProjectName value={activeProjectTitle ?? gt("Add a project")} singleLine />
     </button>
   );
+
+  if (variant === "breadcrumb") {
+    return projectSelector;
+  }
 
   const noProjectShortcut = shortcutLabelForCommand(keybindings, "chat.newWithoutProject");
   const orStartWithoutProject =
