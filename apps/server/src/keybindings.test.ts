@@ -340,6 +340,33 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
     }).pipe(Effect.provide(layerKeybindings())),
   );
 
+  it.effect("gives a retired default's shortcut to its new command once", () =>
+    Effect.gen(function* () {
+      const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
+      const keybindings = yield* Keybindings.Keybindings;
+      const retired = {
+        key: "mod+alt+a",
+        command: "theme.select",
+        when: "!terminalFocus",
+      } as const;
+      const altARules = Effect.map(readKeybindingsConfig(keybindingsConfigPath), (rules) =>
+        rules.filter((entry) => entry.key === "mod+alt+a").map((entry) => entry.command),
+      );
+
+      yield* writeKeybindingsConfig(keybindingsConfigPath, [retired]);
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      assert.deepStrictEqual(yield* altARules, ["thread.nextNeedsYou"]);
+
+      // A user who binds it again keeps it.
+      yield* writeKeybindingsConfig(keybindingsConfigPath, [
+        retired,
+        { key: "mod+alt+n", command: "thread.nextNeedsYou" },
+      ]);
+      yield* keybindings.syncDefaultKeybindingsOnStartup;
+      assert.deepStrictEqual(yield* altARules, ["theme.select"]);
+    }).pipe(Effect.provide(layerKeybindings())),
+  );
+
   it.effect("keeps a late default pending while the config is full", () =>
     Effect.gen(function* () {
       const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
