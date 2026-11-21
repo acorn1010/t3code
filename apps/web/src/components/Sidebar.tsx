@@ -248,6 +248,7 @@ import {
 } from "./sidebar/routeReveal";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { titleRegenerationToast } from "./threadTitleRegenerationToast";
+import { copyThreadMarkdown } from "../lib/copyThreadMarkdown";
 import { copyThreadReference } from "../lib/copyThreadReference";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { Button } from "./ui/button";
@@ -2966,6 +2967,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "copy-thread-id":
             copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+            return;
+          case "copy-conversation":
+          case "copy-full-chat":
+            void copyThreadMarkdown(
+              threadRef,
+              clicked.value === "copy-conversation" ? "conversation" : "full",
+            );
             return;
           case "archive": {
             if (confirmThreadArchive) {

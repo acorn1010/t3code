@@ -30,6 +30,8 @@ export type ThreadActionMenuId =
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "copy-conversation"
+  | "copy-full-chat"
   | "archive"
   | "delete";
 
@@ -145,6 +147,8 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "copy-branch",
     "copy-thread",
     "copy-thread-id",
+    "copy-conversation",
+    "copy-full-chat",
   ].includes(action);
 }
 
@@ -331,6 +335,19 @@ export function buildThreadActionMenuItems(
           icon: "message-square",
         },
         { id: "copy-thread-id", label: resolve(msg("Thread ID")), icon: "hash" },
+        {
+          id: "copy-conversation",
+          label: resolve(msg("Conversation", { $context: "copy user messages and replies" })),
+          icon: "messages-square",
+          separatorBefore: true,
+        },
+        {
+          id: "copy-full-chat",
+          label: resolve(
+            msg("Full chat", { $context: "copy messages, thinking and tool activity" }),
+          ),
+          icon: "file-text",
+        },
       ],
     },
     { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },

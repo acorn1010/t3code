@@ -28,6 +28,7 @@ import {
 } from "../components/threadActionMenu.logic";
 import { titleRegenerationToast } from "../components/threadTitleRegenerationToast";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
+import { copyThreadMarkdown } from "../lib/copyThreadMarkdown";
 import { copyThreadReference } from "../lib/copyThreadReference";
 import { m } from "../i18n/messages";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
@@ -324,6 +325,13 @@ export function useThreadActionMenu(input: {
           return;
         case "copy-thread-id":
           copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+          return;
+        case "copy-conversation":
+        case "copy-full-chat":
+          void copyThreadMarkdown(
+            threadRef,
+            action === "copy-conversation" ? "conversation" : "full",
+          );
           return;
         case "archive": {
           if (confirmThreadArchive) {

@@ -17,6 +17,7 @@ import { useSettingsScope } from "./SettingsScopeContext";
 import { useThreadActions } from "../../hooks/useThreadActions";
 import { readLocalApi } from "../../localApi";
 import { useArchivedThreadSnapshots } from "../../lib/archivedThreadsState";
+import { copyThreadMarkdown } from "../../lib/copyThreadMarkdown";
 import { RelativeTime } from "../RelativeTime";
 import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -247,16 +248,30 @@ export function ArchivedThreadsPanel() {
     if (pending.has(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)))) return;
     const result = await settlePromise(async () => {
       const clicked = await readLocalApi()?.contextMenu.show(
-        ARCHIVE_ACTIONS.map(({ action, label }) => ({
-          id: action,
-          label: m(label),
-          destructive: action === "delete",
-        })),
+        [
+          ...ARCHIVE_ACTIONS.map(({ action, label }) => ({
+            id: action,
+            label: m(label),
+            destructive: action === "delete",
+          })),
+          {
+            id: "copy-conversation" as const,
+            label: gt("Copy conversation"),
+            icon: "messages-square",
+            separatorBefore: true,
+          },
+          { id: "copy-full-chat" as const, label: gt("Copy full chat"), icon: "file-text" },
+        ],
         position,
         source,
       );
       if (clicked === "unarchive" || clicked === "delete")
         await handleThreadAction(clicked, thread);
+      if (clicked === "copy-conversation" || clicked === "copy-full-chat")
+        await copyThreadMarkdown(
+          scopeThreadRef(thread.environmentId, thread.id),
+          clicked === "copy-conversation" ? "conversation" : "full",
+        );
     });
     reportFailure(result, gt("Archived thread action failed"));
   };
