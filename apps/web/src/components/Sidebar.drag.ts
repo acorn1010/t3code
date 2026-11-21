@@ -71,6 +71,9 @@ function groupDragOver(
   return crossed.findLast(valid) ?? heading.key;
 }
 
+const isCardSection = (section: SidebarSection) =>
+  section === "attention" || section === "pinned" || section === "active" || section === "working";
+
 export function restrictBelowSidebarLabel(
   { transform, containerNodeRect, draggingNodeRect }: Parameters<Modifier>[0],
   offset: number,
@@ -209,6 +212,7 @@ export function createSidebarSortingStrategy(input: {
       }
     }
     const groups: Record<SidebarSection, Row[]> = {
+      attention: [],
       pinned: [],
       active: [],
       working: [],
@@ -229,8 +233,7 @@ export function createSidebarSortingStrategy(input: {
       if (item.kind === "thread" && item.hidden) continue;
       // Rows under a group heading have their own height.
       if (item.kind === "thread" && item.group === undefined) {
-        if (item.section === "pinned" || item.section === "active" || item.section === "working")
-          cardHeight ??= rects[index]?.height;
+        if (isCardSection(item.section)) cardHeight ??= rects[index]?.height;
         else slimHeight ??= rects[index]?.height;
       }
       // A heading whose last listed member is leaving has no row after the drop.
@@ -292,6 +295,10 @@ export function createSidebarSortingStrategy(input: {
       if (groups[name].length > 0) projected.push(...groups[name]);
       else marker(`${name}-placeholder`);
     };
+    if (items[0]?.kind === "marker" && items[0].marker === "attention-header") {
+      marker("attention-header");
+      projected.push(...groups.attention);
+    }
     marker("pinned-header");
     projected.push(...groups.pinned);
     marker("pinned-divider");
@@ -314,9 +321,7 @@ export function createSidebarSortingStrategy(input: {
       const index = indices.get(sidebarListItemId(item));
       const rect = index === undefined ? undefined : rects[index];
       const fallback =
-        item.kind === "thread" &&
-        item.group === undefined &&
-        (item.section === "pinned" || item.section === "active" || item.section === "working")
+        item.kind === "thread" && item.group === undefined && isCardSection(item.section)
           ? cardHeight
           : slimHeight;
       const moved =

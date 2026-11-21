@@ -125,19 +125,21 @@ export function shouldRecedeThreadListRow(input: {
   readonly isActive: boolean;
   readonly isSelected: boolean;
 }): boolean {
+  // A thread that waits on the user never dims, read or not: it still needs an answer.
   if (
     input.isActive ||
     input.isSelected ||
     input.status === "input" ||
     input.status === "action" ||
-    input.status === "request"
+    input.status === "request" ||
+    input.status === "approval"
   ) {
     return false;
   }
   if (input.status === "preparing" || input.status === "working" || input.status === "waiting") {
     return true;
   }
-  if (input.status === "ready" || input.status === "approval") {
+  if (input.status === "ready") {
     return !input.isUnread && !input.isWoke;
   }
   return false;

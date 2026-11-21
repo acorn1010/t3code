@@ -33,6 +33,7 @@ import {
   type SidebarSection,
   resolveSidebarDropVerb,
   groupSidebarThreadsByProject,
+  sidebarThreadNeedsUser,
   threadGroupDestinations,
   withoutRemovedCheckout,
 } from "./Sidebar.logic";
@@ -152,14 +153,31 @@ describe("resolveThreadStatusPill", () => {
     },
   );
 
+  it("puts a row on the Needs you shelf only while it waits on the user", () => {
+    const idle = { ...baseThread, runtime: null };
+    const failedRuntime = { ...baseThread.runtime, status: "failed" as const, activeRunId: null };
+    const cases = [
+      [{ ...idle, hasPendingApprovals: true }, true],
+      [{ ...idle, hasPendingUserInput: true }, true],
+      [{ ...idle, pendingSubagentRequest: "user_input" as const }, true],
+      [{ ...idle, pendingGuestMessageCount: 1 }, true],
+      [{ ...baseThread, runtime: { ...failedRuntime, lastErrorClass: "usage_limit" as const } }, true],
+      [baseThread, false],
+      [idle, false],
+    ] as const;
+    for (const [thread, needsUser] of cases) {
+      expect(sidebarThreadNeedsUser(thread)).toBe(needsUser);
+    }
+  });
+
   it("keeps cached requests and terminal outcomes when the connection is lost", () => {
     const thread = { ...baseThread, connectionPhase: "reconnecting" as const };
     expect(
       resolveThreadStatusPill({ thread: { ...thread, hasPendingApprovals: true } })?.label,
-    ).toBe("Pending Approval");
+    ).toBe("Needs approval");
     expect(
       resolveThreadStatusPill({ thread: { ...thread, hasPendingUserInput: true } })?.label,
-    ).toBe("Awaiting Input");
+    ).toBe("Needs answer");
     for (const status of ["failed", "completed", "cancelled", "interrupted", "idle"] as const) {
       const online = {
         ...baseThread,
@@ -600,6 +618,20 @@ describe("Working shelf (beta)", () => {
         activeOrder: ["a1", "a2", "p1"],
       });
       expect(resolveSidebarDropVerb("active", "working")).toBeNull();
+    });
+
+    it("never drops into the Needs you shelf, and keeps its rows out of the pin order", () => {
+      const withShelf = [marker("attention-header"), row("n1", "attention"), ...items];
+      expect(resolveSidebarDropTarget(withShelf, "a1", "n1")).toBeNull();
+      expect(
+        resolveSidebarDropTarget(withShelf, "a1", "sidebar-marker-attention-header"),
+      ).toBeNull();
+      expect(resolveSidebarDropTarget(withShelf, "a1", "p1")).toMatchObject({
+        section: "pinned",
+        pinnedOrder: ["a1", "p1"],
+        activeOrder: ["a2"],
+      });
+      expect(resolveSidebarDropVerb("pinned", "attention")).toBeNull();
     });
 
     describe("thread groups", () => {
