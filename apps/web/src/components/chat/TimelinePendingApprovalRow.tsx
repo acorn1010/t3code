@@ -100,11 +100,8 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
               </span>
               {onRespondToApproval ? (
                 <>
-                  <span aria-hidden className="text-muted-foreground">
-                    ·
-                  </span>
+                  {/* Real buttons: the answer the user is waiting to give needs a clear target. */}
                   <ComposerPendingApprovalActions
-                    presentation="inline"
                     requestId={approval.requestId}
                     disabled={!canOperateThread}
                     isResponding={respondingRequestIds.includes(approval.requestId)}
