@@ -396,6 +396,7 @@ import {
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
 import { ThreadDetailsPanel } from "./chat/ThreadDetailsPanel";
+import { deriveLastOutputSpeed } from "./chat/composerUsageReadouts.logic";
 import { NoActiveThreadState } from "./NoActiveThreadState";
 import {
   offersWorkspaceModes,
@@ -4538,6 +4539,12 @@ export default function ChatView(props: ChatViewProps) {
                                     : composerBannerItems
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
+                                contextWindow={activeContextWindow}
+                                outputSpeed={deriveLastOutputSpeed(
+                                  serverProjection?.providerTurns ?? [],
+                                  serverVisibleTurnItems ?? [],
+                                  activeProviderThread?.id ?? null,
+                                )}
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
