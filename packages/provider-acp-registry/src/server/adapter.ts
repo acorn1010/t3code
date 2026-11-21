@@ -240,6 +240,10 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
       /^glm(?:-acp-agent)?(\.exe|\.cmd)?$/i.test(
         options.settings.commandPath.split(/[\\/]/).pop() ?? "",
       ));
+  // The dev replay agent (apps/server/scripts) answers each prompt with made-up usage.
+  const isDevReplay =
+    options.settings.source === "local" &&
+    /[\\/]dev-replay-agent\.ts$/.test(options.settings.commandArgs[0] ?? "");
   const isVibe =
     registryAgentId === "mistral-vibe" ||
     (options.settings.source === "local" &&
@@ -289,7 +293,7 @@ export const makeAcpRegistryAdapterV2 = Effect.fn("makeAcpRegistryAdapterV2")(fu
           ? { extractElicitationForm: extractOpenCodeElicitationForm }
           : {}),
     // glm-acp-agent is the one agent whose per-turn usage a live probe has verified.
-    ...(isGlm ? { reportsPerTurnPromptUsage: true } : {}),
+    ...(isGlm || isDevReplay ? { reportsPerTurnPromptUsage: true } : {}),
     ...(watchKimiPromptOutcome === undefined
       ? {}
       : {

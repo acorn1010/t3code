@@ -17,9 +17,15 @@ interface AgentMessage {
       readonly toolCallId?: string;
       readonly status?: string;
       readonly rawInput?: { readonly path?: string };
+      readonly used?: number;
+      readonly size?: number;
     };
   };
-  readonly result?: { readonly sessionId?: string; readonly stopReason?: string };
+  readonly result?: {
+    readonly sessionId?: string;
+    readonly stopReason?: string;
+    readonly usage?: { readonly outputTokens?: number };
+  };
   readonly error?: { readonly code?: number };
 }
 
@@ -141,9 +147,12 @@ describe("dev replay agent", () => {
     const updates = received.flatMap((message) =>
       message.params?.update === undefined ? [] : [message.params.update],
     );
-    expect(updates.at(-1)).toMatchObject({ sessionUpdate: "tool_call_update", status: "failed" });
+    expect(updates.at(-2)).toMatchObject({ sessionUpdate: "tool_call_update", status: "failed" });
     expect(updates.some((update) => update.toolCallId?.endsWith("showcase-test"))).toBe(false);
+    // Each finished turn reports usage, so dev servers show the context ring and output speed.
+    expect(updates.at(-1)).toMatchObject({ sessionUpdate: "usage_update", size: 200_000 });
     expect(received.at(-1)?.result?.stopReason).toBe("end_turn");
+    expect(received.at(-1)?.result?.usage?.outputTokens).toBeGreaterThan(0);
   });
 
   it("ends the turn as cancelled when the client cancels an open approval", async () => {

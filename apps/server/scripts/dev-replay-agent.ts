@@ -94,6 +94,11 @@ const CHUNK_DELAY_MS = 30;
 const FRAME_DELAY_MS = 250;
 const MAX_RECORDED_DELAY_MS = 2_000;
 const WORDS_PER_CHUNK = 3;
+// Made-up but realistic usage, so dev servers show the context ring and output speed.
+const CONTEXT_WINDOW_TOKENS = 200_000;
+const SESSION_START_TOKENS = 18_000;
+const TOOL_RESULT_TOKENS = 1_500;
+const CHARS_PER_TOKEN = 4;
 
 function isReplayedFrame(frame: LogicalFrame): boolean {
   if (frame.kind === "request") return REPLAYED_REQUESTS.has(frame.method);
@@ -194,7 +199,13 @@ function runAgent(): void {
 
   const sessions = new Map<
     string,
-    { cwd: string; model: string; promptCount: number; cancel: (() => void) | undefined }
+    {
+      cwd: string;
+      model: string;
+      promptCount: number;
+      contextTokens: number;
+      cancel: (() => void) | undefined;
+    }
   >();
   const pendingAgentRequests = new Map<string, (result: unknown) => void>();
   let nextAgentRequestId = 1;
@@ -222,6 +233,7 @@ function runAgent(): void {
     sessionId: string,
     turn: ReplayTurn,
     signal: AbortSignal,
+    output: { chars: number; toolCalls: number },
   ): Promise<"cancelled" | undefined> => {
     const session = sessions.get(sessionId)!;
     // Random, so a session loaded after a restart cannot reuse earlier tool rows.
@@ -254,7 +266,13 @@ function runAgent(): void {
         });
         return;
       }
-      const params = frame.params as { update: { sessionUpdate: string; content?: unknown } };
+      const params = frame.params as {
+        update: { sessionUpdate: string; content?: unknown; rawInput?: unknown };
+      };
+      if (params.update.sessionUpdate === "tool_call") {
+        output.toolCalls += 1;
+        output.chars += JSON.stringify(params.update.rawInput ?? {}).length;
+      }
       const content = params.update.content as { type?: string; text?: string } | undefined;
       const text =
         (params.update.sessionUpdate === "agent_message_chunk" ||
@@ -268,6 +286,7 @@ function runAgent(): void {
       for (const [index, chunk] of chunks.entries()) {
         await sleep(index === 0 ? firstDelay : CHUNK_DELAY_MS, signal);
         if (signal.aborted) return;
+        output.chars += chunk?.length ?? 0;
         send({
           method: frame.method,
           params:
@@ -299,7 +318,13 @@ function runAgent(): void {
         const sessionId =
           message.method === "session/load" ? String(params.sessionId) : NodeCrypto.randomUUID();
         const cwd = typeof params.cwd === "string" ? params.cwd : process.cwd();
-        sessions.set(sessionId, { cwd, model: SCENARIOS[0].id, promptCount: 0, cancel: undefined });
+        sessions.set(sessionId, {
+          cwd,
+          model: SCENARIOS[0].id,
+          promptCount: 0,
+          contextTokens: SESSION_START_TOKENS,
+          cancel: undefined,
+        });
         return {
           ...(message.method === "session/new" ? { sessionId } : {}),
           models: {
@@ -334,16 +359,36 @@ function runAgent(): void {
         const controller = new AbortController();
         session.cancel = () => controller.abort();
         let ended: "cancelled" | undefined;
+        const output = { chars: 0, toolCalls: 0 };
         try {
-          if (turn !== undefined) ended = await playTurn(sessionId, turn, controller.signal);
+          if (turn !== undefined)
+            ended = await playTurn(sessionId, turn, controller.signal, output);
         } finally {
           session.cancel = undefined;
         }
+        if (controller.signal.aborted || ended === "cancelled") return { stopReason: "cancelled" };
+        const inputTokens =
+          session.contextTokens +
+          Math.ceil(JSON.stringify(params.prompt ?? []).length / CHARS_PER_TOKEN);
+        const outputTokens = Math.ceil(output.chars / CHARS_PER_TOKEN);
+        session.contextTokens = Math.min(
+          CONTEXT_WINDOW_TOKENS,
+          inputTokens + outputTokens + output.toolCalls * TOOL_RESULT_TOKENS,
+        );
+        send({
+          method: "session/update",
+          params: {
+            sessionId,
+            update: {
+              sessionUpdate: "usage_update",
+              used: session.contextTokens,
+              size: CONTEXT_WINDOW_TOKENS,
+            },
+          },
+        });
         return {
-          stopReason:
-            controller.signal.aborted || ended === "cancelled"
-              ? "cancelled"
-              : (turn?.stopReason ?? "end_turn"),
+          stopReason: turn?.stopReason ?? "end_turn",
+          usage: { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens },
         };
       }
       case "session/close":
