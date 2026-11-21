@@ -25,7 +25,14 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { escapeAsterisksOutsideMath } from "~/markdown/wordsHast";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
-import { ChevronDownIcon, ChevronRightIcon, Minimize2Icon, XIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  MessageCircleQuestionIcon,
+  Minimize2Icon,
+  ShieldQuestionIcon,
+  XIcon,
+} from "lucide-react";
 import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
@@ -396,21 +403,29 @@ export function WorkDisclosure({
 
 export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "working" }> }) {
   const { onToggleWorkGroup } = use(TimelineRowCtx);
-  const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
+  const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup, awaitingUser } =
     use(TimelineRowActivityCtx);
   const compacting = row.compacting === true || isCompacting;
-  const shimmer = isPreparingWorktree || compacting;
-  const label = isPreparingWorktree ? (
-    <T>Setting up worktree…</T>
-  ) : compacting ? (
-    <CompactingLabel createdAt={row.createdAt} />
-  ) : row.createdAt ? (
-    <T>
-      Working for <WorkingTimer createdAt={row.createdAt} />
-    </T>
-  ) : (
-    <T>Working...</T>
-  );
+  const shimmer = awaitingUser === null && (isPreparingWorktree || compacting);
+  const AwaitingIcon = awaitingUser === "approval" ? ShieldQuestionIcon : MessageCircleQuestionIcon;
+  // The turn is paused on the user, so the timer stops and the header says so.
+  const label =
+    awaitingUser !== null ? (
+      <span className="inline-flex items-center gap-1.5 text-warning-foreground">
+        <AwaitingIcon className="size-3.5 shrink-0" aria-hidden />
+        <T>Waiting for you</T>
+      </span>
+    ) : isPreparingWorktree ? (
+      <T>Setting up worktree…</T>
+    ) : compacting ? (
+      <CompactingLabel createdAt={row.createdAt} />
+    ) : row.createdAt ? (
+      <T>
+        Working for <WorkingTimer createdAt={row.createdAt} />
+      </T>
+    ) : (
+      <T>Working...</T>
+    );
   const agents = row.agents;
   return (
     <div className="border-b border-border/60 pb-2 pt-1">
