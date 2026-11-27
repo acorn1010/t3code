@@ -30,6 +30,9 @@ with the ones that need you first.
   commands, file changes and questions. Older history and archived threads are included.
 - **Output speed and context in the composer.** "64 tok/s" for the last reply, and a ring with the
   percent of the context window used. Hover either one for exact numbers.
+- **T3-owned background processes and watchers.** Background commands, watchers, and background
+  subagents run outside the Claude CLI process (`t3_process_*` and `delegate_task`) so changing
+  models, thinking, permission mode, or providers never gets blocked or kills running watchers.
 
 New UI strings are in every locale catalog with English text until someone translates them.
 

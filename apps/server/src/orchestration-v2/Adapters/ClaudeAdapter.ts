@@ -43,6 +43,13 @@ import {
   isUnusedClaudeCompaction,
   parseUnusedClaudeCompaction,
 } from "./claudePreparedCompaction.ts";
+import {
+  CLAUDE_BACKGROUND_GUARD_MATCHER,
+  CLAUDE_DISALLOWED_BACKGROUND_TOOLS,
+  CLAUDE_T3_OWNED_BACKGROUND_INSTRUCTIONS,
+  claudeBackgroundGuardHook,
+  mergeClaudeDisallowedTools,
+} from "./claudeBackgroundGuard.ts";
 
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
 import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
@@ -2841,6 +2848,10 @@ export function makeClaudeQueryOptions(input: {
       ? { ...input.environment, CLAUDE_CODE_ENABLE_CFC: "1" }
       : input.environment;
   const agentFeedback = input.mcpServers === undefined ? "off" : (input.agentFeedback ?? "off");
+  const effectiveDisallowedTools =
+    input.mcpServers === undefined
+      ? input.disallowedTools
+      : mergeClaudeDisallowedTools(input.disallowedTools, CLAUDE_DISALLOWED_BACKGROUND_TOOLS);
   const options: ClaudeAgentSdkQueryOptions = {
     model: compiledSelection.apiModelId,
     // T3 names threads; a supplied title skips Claude's redundant naming request.
@@ -2861,7 +2872,9 @@ export function makeClaudeQueryOptions(input: {
     ...threadIdentity,
     ...(input.resumeSessionAt === undefined ? {} : { resumeSessionAt: input.resumeSessionAt }),
     ...(input.allowedTools === undefined ? {} : { allowedTools: [...input.allowedTools] }),
-    ...(input.disallowedTools === undefined ? {} : { disallowedTools: [...input.disallowedTools] }),
+    ...(effectiveDisallowedTools === undefined
+      ? {}
+      : { disallowedTools: [...effectiveDisallowedTools] }),
     ...(input.canUseTool === undefined ? {} : { canUseTool: input.canUseTool }),
     ...(input.allowDangerouslySkipPermissions === true
       ? { allowDangerouslySkipPermissions: true }
@@ -2905,6 +2918,7 @@ export function makeClaudeQueryOptions(input: {
                 widgetRouting: input.homeWidgetsAvailable === true,
               }) +
               CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS +
+              CLAUDE_T3_OWNED_BACKGROUND_INSTRUCTIONS +
               CLAUDE_SEND_TO_USER_INSTRUCTIONS +
               (browserInstructions ? `\n${CLAUDE_BROWSER_INSTRUCTIONS}\n` : "") +
               (deviceInstructions
@@ -2913,9 +2927,22 @@ export function makeClaudeQueryOptions(input: {
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(deviceInstructions || browserInstructions || input.onStop !== undefined
+    ...(deviceInstructions ||
+    browserInstructions ||
+    input.onStop !== undefined ||
+    input.mcpServers !== undefined
       ? {
           hooks: {
+            ...(input.mcpServers !== undefined
+              ? {
+                  PreToolUse: [
+                    {
+                      matcher: CLAUDE_BACKGROUND_GUARD_MATCHER,
+                      hooks: [claudeBackgroundGuardHook],
+                    },
+                  ],
+                }
+              : {}),
             ...(deviceInstructions || browserInstructions
               ? {
                   SubagentStart: [
@@ -3018,6 +3045,8 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__t3-code__html_render",
   "mcp__t3-code__send_to_user",
   "mcp__t3-code__t3_submit_output",
+  "mcp__t3-code__t3_process_read",
+  "mcp__t3-code__t3_process_list",
 ];
 
 // The name this adapter registers T3's MCP server under, and so the one Claude gives for it.
