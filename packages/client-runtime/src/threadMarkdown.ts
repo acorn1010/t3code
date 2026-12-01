@@ -90,7 +90,7 @@ function activitySection(item: TurnItem): string | null {
       ]);
     case "dynamic_tool": {
       const call = toolCallLines({ args: item.input });
-      const args = call.args?.map(([key, value]) => `${key}: ${value}`).join("\n") ?? call.argsText;
+      const args = call.args?.map(({ key, text }) => `${key}: ${text}`).join("\n") ?? call.argsText;
       return section(
         `### ${escapeHeading(item.title ?? item.toolName ?? "Tool")}${failedSuffix(item)}`,
         [
