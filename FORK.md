@@ -33,6 +33,8 @@ with the ones that need you first.
 - **T3-owned background processes and watchers.** Background commands, watchers, and background
   subagents run outside the Claude CLI process (`t3_process_*` and `delegate_task`) so changing
   models, thinking, permission mode, or providers never gets blocked or kills running watchers.
+- **Local cross-project `delegate_task`.** A thread in a parent workspace can delegate isolated
+  worktree or shared subagents directly into another registered local project via `target.projectId`.
 
 New UI strings are in every locale catalog with English text until someone translates them.
 
