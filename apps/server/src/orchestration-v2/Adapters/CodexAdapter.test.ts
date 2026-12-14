@@ -3650,6 +3650,111 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
+  it.effect.each(["recover", "exhaust"] as const)(
+    "retries a bare 400 Bad Request until the retry budget runs out (%s)",
+    (mode) =>
+      Effect.gen(function* () {
+        const badRequestError = {
+          message:
+            '{"error":{"message":"Bad Request","type":null,"code":null,"param":null},"status":400}',
+          codexErrorInfo: "other",
+        };
+        const delayMs = (attempt: number) => Math.min(2_000 * 2 ** (attempt - 1), 30_000);
+        // Unlike capacity there is no count limit: retries stop once the next wait would end
+        // after the 10 minute budget, which starts at the first failure.
+        let maxRetries = 1;
+        if (mode === "exhaust") {
+          let elapsedMs = delayMs(1);
+          while (10 * 60_000 - elapsedMs > delayMs(maxRetries + 1)) {
+            elapsedMs += delayMs(++maxRetries);
+          }
+        }
+        let attempts = 0;
+        const { harness, thread, controller } = yield* openCodexHarness({
+          scenario: `bad-request-${mode}`,
+          client: {
+            onTurnStart: ({ threadId, turnId, controller }) =>
+              Effect.gen(function* () {
+                if (mode === "exhaust" || attempts++ === 0) {
+                  yield* controller.emitError({
+                    threadId,
+                    turnId,
+                    willRetry: false,
+                    message: badRequestError.message,
+                    codexErrorInfo: badRequestError.codexErrorInfo,
+                  });
+                  yield* controller.completeTurn({
+                    threadId,
+                    turnId,
+                    status: "failed",
+                    error: badRequestError,
+                  });
+                  return;
+                }
+                yield* controller.completeTurn({ threadId, turnId, status: "completed" });
+              }),
+          },
+        });
+        const turn = yield* thread.startTurn("Continue.");
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+          yield* harness.awaitEventOf(
+            "turn_item.updated",
+            (event) =>
+              event.turnItem.type === "error" &&
+              event.turnItem.status === "running" &&
+              event.turnItem.retry?.attempt === attempt,
+          );
+          assert.isEmpty(harness.terminals());
+          yield* TestClock.adjust(delayMs(attempt));
+        }
+        const terminal = yield* turn.awaitTerminal();
+        assert.equal(terminal.status, mode === "exhaust" ? "failed" : "completed");
+        assert.lengthOf(
+          controller.requests().filter((r) => r.method === "turn/start"),
+          1 + maxRetries,
+        );
+        if (mode === "exhaust") assert.isAbove(maxRetries, 5);
+      }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("does not retry a 400 that says what is wrong with the request", () =>
+    Effect.gen(function* () {
+      const invalidRequestError = {
+        message:
+          '{"error":{"message":"Invalid \'input[3].content\': empty array.","type":"invalid_request_error","code":null,"param":"input"},"status":400}',
+        codexErrorInfo: "other",
+      };
+      const { thread, controller } = yield* openCodexHarness({
+        scenario: "bad-request-specific",
+        client: {
+          onTurnStart: ({ threadId, turnId, controller }) =>
+            Effect.gen(function* () {
+              yield* controller.emitError({
+                threadId,
+                turnId,
+                willRetry: false,
+                message: invalidRequestError.message,
+                codexErrorInfo: invalidRequestError.codexErrorInfo,
+              });
+              yield* controller.completeTurn({
+                threadId,
+                turnId,
+                status: "failed",
+                error: invalidRequestError,
+              });
+            }),
+        },
+      });
+      const turn = yield* thread.startTurn("Continue.");
+      const terminal = yield* turn.awaitTerminal();
+      assert.equal(terminal.status, "failed");
+      assert.lengthOf(
+        controller.requests().filter((r) => r.method === "turn/start"),
+        1,
+      );
+    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
   it.effect.each(["during-backoff", "during-retried-turn"] as const)(
     "stops a capacity retry cleanly (%s)",
     (phase) =>

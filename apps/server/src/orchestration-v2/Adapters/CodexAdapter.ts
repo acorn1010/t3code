@@ -1396,6 +1396,21 @@ const decodeLateInterrupt = Schema.decodeUnknownOption(
   ),
 );
 
+// While OpenAI has an auth incident, every request can come back as this bare 400 for minutes.
+// A request that is really invalid says what is wrong with it, so only the bare form retries.
+const decodeBareBadRequest = Schema.decodeUnknownOption(
+  Schema.fromJsonString(
+    Schema.Struct({
+      status: Schema.Literal(400),
+      error: Schema.Struct({
+        message: Schema.Literal("Bad Request"),
+        type: Schema.Null,
+        code: Schema.Null,
+      }),
+    }),
+  ),
+);
+
 function codexErrorInfoCode(value: unknown): string | null {
   if (typeof value === "string") {
     return value;
@@ -1510,7 +1525,7 @@ interface ActiveCodexTurnContext extends CodexSteerState {
   modelOutputSinceLateInterrupt?: true;
   hookStopReason?: string;
   appliedServiceTier?: string;
-  turnRetryAttempts?: Partial<Record<"capacity" | "lateInterrupt", number>>;
+  turnRetryAttempts?: Partial<Record<"capacity" | "lateInterrupt" | "badRequest", number>>;
   turnRetryPending?: Deferred.Deferred<ActiveCodexTurnContext | undefined>;
   closedCommandItemIds?: ReadonlySet<string>;
   /** Auto-review rationale by the command it denied; the declined item arrives after it. */
@@ -8531,11 +8546,15 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               (context.turnRetryAttempts?.lateInterrupt === undefined &&
                 context.promptPending === false)) &&
             Option.isSome(decodeLateInterrupt(message));
-          if (code !== "serverOverloaded" && !lateInterrupt) return false;
-          const reason = lateInterrupt ? "lateInterrupt" : "capacity";
+          const badRequest = code === "other" && Option.isSome(decodeBareBadRequest(message));
+          if (code !== "serverOverloaded" && !lateInterrupt && !badRequest) return false;
+          const reason = lateInterrupt ? "lateInterrupt" : badRequest ? "badRequest" : "capacity";
+          // A bare 400 retries until the shared retry budget runs out, not for a fixed count.
           const maxAttempts = lateInterrupt
             ? CODEX_LATE_INTERRUPT_MAX_RETRIES
-            : CODEX_CAPACITY_MAX_RETRIES;
+            : badRequest
+              ? null
+              : CODEX_CAPACITY_MAX_RETRIES;
 
           return yield* turnTerminalizationPermit.withPermits(1)(
             Effect.gen(function* () {
@@ -8552,7 +8571,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               const now = yield* DateTime.now;
               const previous = (yield* Ref.get(providerRetries)).get(context.providerTurnId);
               if (
-                attempt > maxAttempts ||
+                (maxAttempts !== null && attempt > maxAttempts) ||
                 (previous !== undefined && retryRemainingMs(previous, now) <= retryDelayMs) ||
                 (yield* Ref.get(interruptingNativeTurns)).has(terminal.nativeTurnId)
               )
