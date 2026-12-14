@@ -31,6 +31,8 @@ function imageUrl(value: unknown): string | undefined {
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
+    if (["google.com", "www.google.com"].includes(url.hostname) && url.pathname === "/s2/favicons")
+      return undefined;
     return url.protocol === "http:" || url.protocol === "https:" || url.protocol === "data:"
       ? url.href
       : undefined;
