@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- resolves process cwd against the workspace path.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- resolves process cwd against the workspace path.
 import * as NodePath from "node:path";
 
 import { OrchestratorMcpFailure } from "@t3tools/contracts";

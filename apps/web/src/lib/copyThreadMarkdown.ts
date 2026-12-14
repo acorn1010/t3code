@@ -11,7 +11,7 @@ import type {
   OrchestrationV2ThreadTranscript,
   ScopedThreadRef,
 } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, part, plural } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { writeTextToClipboard } from "../hooks/useCopyToClipboard";
@@ -50,9 +50,13 @@ export async function copyThreadMarkdown(
     toastManager.add({
       type: "success",
       title: m(
-        msg("Copied {count, plural, one {{count} message} other {{count} messages}}", {
-          count: messageCount,
-        }),
+        msg`${plural(
+          { count: messageCount },
+          {
+            one: part`Copied ${{ count: messageCount }} message`,
+            other: part`Copied ${{ count: messageCount }} messages`,
+          },
+        )}`,
       ),
     });
   } catch (error) {

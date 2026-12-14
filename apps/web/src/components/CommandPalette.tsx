@@ -1787,14 +1787,14 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (activeThread !== null) {
+  if (activeThread) {
     const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
     actionItems.push(
       {
         kind: "action",
         value: "action:copy-conversation",
         searchTerms: ["copy", "chat", "conversation", "messages", "markdown", "export"],
-        title: gt("Copy conversation"),
+        title: gt`Copy conversation`,
         icon: <MessagesSquareIcon className={ITEM_ICON_CLASS} />,
         run: () => copyThreadMarkdown(threadRef, "conversation"),
       },
@@ -1802,7 +1802,7 @@ function OpenCommandPaletteDialog(props: {
         kind: "action",
         value: "action:copy-full-chat",
         searchTerms: ["copy", "chat", "full", "thinking", "tools", "markdown", "export"],
-        title: gt("Copy full chat"),
+        title: gt`Copy full chat`,
         icon: <FileTextIcon className={ITEM_ICON_CLASS} />,
         run: () => copyThreadMarkdown(threadRef, "full"),
       },
@@ -1888,7 +1888,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (activeThread !== null) {
+  if (activeThread) {
     const thread = activeThread;
     actionItems.push({
       kind: "action",
@@ -2124,7 +2124,7 @@ function OpenCommandPaletteDialog(props: {
     kind: "action",
     value: "action:next-thread-needs-you",
     searchTerms: ["needs you", "approval", "question", "input", "request", "waiting", "next"],
-    title: gt("Go to next thread that needs you"),
+    title: gt`Go to next thread that needs you`,
     icon: <HandIcon className={ITEM_ICON_CLASS} />,
     shortcutCommand: "thread.nextNeedsYou",
     run: async () => {

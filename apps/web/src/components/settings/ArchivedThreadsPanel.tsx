@@ -324,11 +324,11 @@ export function ArchivedThreadsPanel() {
           })),
           {
             id: "copy-conversation" as const,
-            label: gt("Copy conversation"),
+            label: gt`Copy conversation`,
             icon: "messages-square",
             separatorBefore: true,
           },
-          { id: "copy-full-chat" as const, label: gt("Copy full chat"), icon: "file-text" },
+          { id: "copy-full-chat" as const, label: gt`Copy full chat`, icon: "file-text" },
         ],
         position,
         source,

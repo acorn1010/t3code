@@ -1,10 +1,13 @@
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { sortThreads, type ThreadSortInput } from "@t3tools/client-runtime/state/thread-sort";
+import {
+  resolveThreadRequest,
+  type ThreadListStatusInput,
+} from "@t3tools/client-runtime/state/thread-status";
 
-import { resolveSidebarThreadStatus } from "../components/Sidebar.logic";
 import type { SidebarThreadSummary } from "../types";
 
-type NeedsYouThreadInput = Parameters<typeof resolveSidebarThreadStatus>[0] &
+type NeedsYouThreadInput = ThreadListStatusInput &
   ThreadSortInput &
   Pick<SidebarThreadSummary, "environmentId" | "id">;
 
@@ -24,8 +27,7 @@ export function pickNextThreadNeedingYou<T extends NeedsYouThreadInput>(
   );
   for (let step = 1; step <= ordered.length; step += 1) {
     const thread = ordered[(start + step) % ordered.length]!;
-    const status = resolveSidebarThreadStatus(thread);
-    if (status === "approval" || status === "input" || status === "request") return thread;
+    if (resolveThreadRequest(thread) !== null) return thread;
   }
   return null;
 }

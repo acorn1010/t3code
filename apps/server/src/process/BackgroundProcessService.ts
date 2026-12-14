@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- this service spawns and manages OS child processes.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- this service spawns and manages OS child processes.
 import * as NodeChildProcess from "node:child_process";
 
 import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts";
@@ -616,14 +616,12 @@ const make = Effect.gen(function* () {
       return toSummary(record);
     }),
 
-    list: (threadId) =>
+    list: Effect.fn("BackgroundProcessService.list")((threadId) =>
       Effect.sync(() => {
         const records = byThread.get(threadId);
-        if (records === undefined) {
-          return [];
-        }
-        return [...records.values()].map(toSummary);
+        return records === undefined ? [] : [...records.values()].map(toSummary);
       }),
+    ),
 
     read: Effect.fn("BackgroundProcessService.read")(function* (input) {
       const record = yield* requireRecord(input.threadId, input.processId);

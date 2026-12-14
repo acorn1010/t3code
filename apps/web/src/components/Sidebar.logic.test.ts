@@ -161,7 +161,10 @@ describe("resolveThreadStatusPill", () => {
       [{ ...idle, hasPendingUserInput: true }, true],
       [{ ...idle, pendingSubagentRequest: "user_input" as const }, true],
       [{ ...idle, pendingGuestMessageCount: 1 }, true],
-      [{ ...baseThread, runtime: { ...failedRuntime, lastErrorClass: "usage_limit" as const } }, true],
+      [
+        { ...baseThread, runtime: { ...failedRuntime, lastErrorClass: "usage_limit" as const } },
+        true,
+      ],
       [baseThread, false],
       [idle, false],
     ] as const;

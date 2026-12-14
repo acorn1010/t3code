@@ -35,6 +35,10 @@ vi.mock(
   },
 );
 
+/** The hero's project picker, not the thread header's, which shares its accessible name. */
+const heroProjectTrigger = () =>
+  page.elementLocator(document.querySelector<HTMLElement>("[data-draft-project-trigger]")!);
+
 it("starting without a project moves focus to the newly mounted No project trigger", async () => {
   const scratchProjectId = ProjectId.make("project-scratch");
   using _environment = installFakeEnvironment([], {
@@ -74,7 +78,9 @@ it("starting without a project moves focus to the newly mounted No project trigg
     expect(trigger?.textContent).toBe("No project");
     expect(document.activeElement).toBe(trigger);
   });
-  await expect.element(page.getByRole("combobox", { name: "No project" })).toHaveFocus();
+  // The thread header has its own project picker with the same name; this test is about the hero's.
+  await expect.element(heroProjectTrigger()).toHaveFocus();
+  await expect.element(heroProjectTrigger()).toHaveAccessibleName("No project");
 });
 
 it("lays a right-to-left project name out right to left in the project tooltip", async () => {
@@ -97,7 +103,9 @@ it("lays a right-to-left project name out right to left in the project tooltip",
   await router.load();
   await using _app = await render(<AppRoot router={router} />, { router: false });
 
-  const trigger = page.getByRole("combobox", { name: projectTitle });
+  await vi.waitFor(() => expect(heroProjectTrigger().element()).toBeTruthy());
+  const trigger = heroProjectTrigger();
+  await expect.element(trigger).toHaveAccessibleName(projectTitle);
   await expect.element(trigger).toBeVisible();
   await trigger.hover();
 

@@ -54,21 +54,21 @@ function OutputSpeedReadout({ speed }: { readonly speed: OutputSpeed }) {
           <span
             tabIndex={0}
             className={READOUT_CLASS_NAME}
-            aria-label={gt("Last turn output speed: {rate} tokens per second", { rate: rateText })}
+            aria-label={gt`Last turn output speed: ${{ rate: rateText }} tokens per second`}
           />
         }
       >
-        {gt("{rate} tok/s", { rate: rateText })}
+        {gt`${{ rate: rateText }} tok/s`}
       </TooltipTrigger>
       <TooltipPopup side="top">
         <div className="flex flex-col gap-0.5">
           <span className="text-foreground">
-            {gt("Last turn: {tokens} output tokens in {seconds} s", { tokens, seconds })}
+            {gt`Last turn: ${{ tokens }} output tokens in ${{ seconds }} s`}
           </span>
           <span className="text-muted-foreground">
             {speed.waitsExcluded
-              ? gt("Model time only. Tool runs and waits for you are left out.")
-              : gt("Whole turn time. Tool runs and waits for you are included.")}
+              ? gt`Model time only. Tool runs and waits for you are left out.`
+              : gt`Whole turn time. Tool runs and waits for you are included.`}
           </span>
         </div>
       </TooltipPopup>
@@ -88,11 +88,9 @@ function ContextRing({
   const fill = Math.max(0, Math.min(100, (usedTokens / maxTokens) * 100));
   const percent = Math.round(fill);
   const tone = contextUsageTone(percent);
-  const label = gt("Context: {used} / {max} tokens ({percent}%)", {
-    used: usedTokens.toLocaleString(locale),
-    max: maxTokens.toLocaleString(locale),
-    percent,
-  });
+  const used = usedTokens.toLocaleString(locale);
+  const max = maxTokens.toLocaleString(locale);
+  const label = gt`Context: ${{ used }} / ${{ max }} tokens (${{ percent }}%)`;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -129,7 +127,7 @@ function ContextRing({
           ) : null}
         </svg>
         {/* The number keeps the ring from reading as a loading spinner. */}
-        <span aria-hidden>{gt("{percent}%", { percent })}</span>
+        <span aria-hidden>{gt`${{ percent }}%`}</span>
       </TooltipTrigger>
       <TooltipPopup side="top">{label}</TooltipPopup>
     </Tooltip>

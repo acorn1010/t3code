@@ -9,7 +9,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 export function CopyChatMenu({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   const gt = useGT();
-  const label = gt("Copy chat as Markdown");
+  const label = gt`Copy chat as Markdown`;
   return (
     <Menu>
       <Tooltip>

@@ -4415,7 +4415,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           items.push(
                             <SidebarAttentionHeader
                               key="attention-shelf-header"
-                              label={gt("Needs you", { $context: "sidebar section" })}
+                              label={gt({ context: "sidebar section" })`Needs you`}
                               count={attentionThreads.length}
                             />,
                           );
