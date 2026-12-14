@@ -35,6 +35,8 @@ with the ones that need you first.
   models, thinking, permission mode, or providers never gets blocked or kills running watchers.
 - **Local cross-project `delegate_task`.** A thread in a parent workspace can delegate isolated
   worktree or shared subagents directly into another registered local project via `target.projectId`.
+- **No telemetry.** No product analytics or owner IDs, no relay connection traces, no mobile crash
+  reports, and link icons never come from Google's favicon service.
 
 New UI strings are in every locale catalog with English text until someone translates them.
 
