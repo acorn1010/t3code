@@ -1252,6 +1252,29 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "background-process": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Managed background processes ${{ count }} time`,
+                other: part`Managed background processes ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to manage background processes ${{ count }} time`,
+                other: part`Tried to manage background processes ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "background-wait": {
       const count = selected.length;
       label = done

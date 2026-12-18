@@ -1,7 +1,7 @@
 import type { ChatAttachment, OrchestrationV2ThreadTranscript } from "@t3tools/contracts";
+import { getQuestionAnswerText } from "@t3tools/shared/questionAnswers";
 
 import { toolCallLines, turnItemOutputText } from "./work-log/itemDetail.ts";
-import { getQuestionAnswerText } from "./work-log/userInput.ts";
 
 /** `conversation` keeps user messages and replies. `full` adds thinking and tool activity. */
 export type ThreadMarkdownMode = "conversation" | "full";
@@ -109,7 +109,7 @@ function activitySection(item: TurnItem): string | null {
       return section(
         "### Question",
         item.questions.map((question) => {
-          const answer = getQuestionAnswerText(item.questionAnswer?.answers[question.id]);
+          const answer = getQuestionAnswerText(item.questionAnswer?.answers[question.id], question);
           return [
             question.question,
             question.options.map((option) => `- ${option.label}`).join("\n"),

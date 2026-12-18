@@ -11,11 +11,10 @@ import type {
   OrchestrationV2ThreadTranscript,
   ScopedThreadRef,
 } from "@t3tools/contracts";
-import { msg, part, plural } from "gt-react";
+import { getMessages, msg, part, plural } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { writeTextToClipboard } from "../hooks/useCopyToClipboard";
-import { m } from "../i18n/messages";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { assetEnvironment } from "../state/assets";
 import { orchestrationEnvironment } from "../state/orchestration";
@@ -29,6 +28,7 @@ export async function copyThreadMarkdown(
   threadRef: ScopedThreadRef,
   mode: ThreadMarkdownMode,
 ): Promise<void> {
+  const m = await getMessages();
   try {
     const transcript = await runAtomCommand(
       appAtomRegistry,

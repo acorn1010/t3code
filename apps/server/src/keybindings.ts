@@ -147,8 +147,8 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   // Takes the key that RETIRED_DEFAULT_KEYBINDINGS frees from chat.newWithoutProject.
   {
     id: "chat.newLocal:mod+alt+n",
-    alongside: { key: "mod+shift+n", command: "chat.newLocal", when: "!terminalFocus" },
-    rule: { key: "mod+alt+n", command: "chat.newLocal", when: "!terminalFocus" },
+    match: defaultKeybinding("chat.newLocal", "mod+shift+n"),
+    add: defaultKeybinding("chat.newLocal", "mod+alt+n"),
   },
 ];
 
@@ -653,8 +653,8 @@ const make = Effect.gen(function* () {
           isPendingRetiredDefault(entry)
             ? []
             : [
-                replacements.find((late) => isSameKeybindingRule(entry, late.match))
-                  ?.replaceWith ?? runtimeConfig.entries[index],
+                replacements.find((late) => isSameKeybindingRule(entry, late.match))?.replaceWith ??
+                  runtimeConfig.entries[index],
               ],
         );
         yield* writeConfigAtomically([...defaultsToAppend, ...updatedConfig]);

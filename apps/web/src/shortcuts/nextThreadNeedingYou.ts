@@ -1,9 +1,8 @@
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { AnyRouter } from "@tanstack/react-router";
-import { msg } from "gt-react";
+import { getMessages, msg } from "gt-react";
 
 import { toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentThreadShells } from "../state/threads";
 import { buildThreadRouteParams, resolveThreadRouteTarget } from "../threadRoutes";
@@ -17,12 +16,14 @@ export function goToNextThreadNeedingYou(router: AnyRouter): void {
     target?.kind === "server" ? scopedThreadKey(target.threadRef) : null,
   );
   if (next === null) {
-    toastManager.add({
-      id: "next-thread-needs-you",
-      type: "info",
-      title: m(msg("No thread needs you")),
-      timeout: 1500,
-    });
+    void getMessages().then((m) =>
+      toastManager.add({
+        id: "next-thread-needs-you",
+        type: "info",
+        title: m(msg("No thread needs you")),
+        timeout: 1500,
+      }),
+    );
     return;
   }
   void router.navigate({

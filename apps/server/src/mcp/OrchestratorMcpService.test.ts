@@ -2960,136 +2960,131 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       ),
   );
 
-  it.live(
+  it.effect(
     "delegates a local worktree task into another registered project via target.projectId",
     () =>
-      Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
-        const git = yield* GitVcsDriver.GitVcsDriver;
-        const parentRoot = yield* fileSystem.realPath(
-          yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-mcp-delegate-parent-" }),
-        );
-        const childRoot = yield* fileSystem.realPath(
-          yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-mcp-delegate-child-" }),
-        );
-        for (const cwd of [parentRoot, childRoot]) {
-          for (const args of [
-            ["init", "-b", "main"],
-            ["config", "user.email", "delegate@example.test"],
-            ["config", "user.name", "Delegate"],
-            ["commit", "--allow-empty", "-m", `init-${cwd}`],
-          ]) {
-            yield* git.execute({ operation: "delegate-cross-project-test", cwd, args });
+      Effect.scoped(
+        Effect.gen(function* () {
+          const fileSystem = yield* FileSystem.FileSystem;
+          const git = yield* GitVcsDriver.GitVcsDriver;
+          const parentRoot = yield* fileSystem.realPath(
+            yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-mcp-delegate-parent-" }),
+          );
+          const childRoot = yield* fileSystem.realPath(
+            yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-mcp-delegate-child-" }),
+          );
+          for (const cwd of [parentRoot, childRoot]) {
+            for (const args of [
+              ["init", "-b", "main"],
+              ["config", "user.email", "delegate@example.test"],
+              ["config", "user.name", "Delegate"],
+              ["commit", "--allow-empty", "-m", `init-${cwd}`],
+            ]) {
+              yield* git.execute({ operation: "delegate-cross-project-test", cwd, args });
+            }
           }
-        }
-        const childHead = (yield* git.resolveCommit({ cwd: childRoot, revision: "HEAD" }))
-          .commitSha;
-        const otherProjectId = ProjectId.make("project:other-local-repo");
-        const commands: Array<unknown> = [];
-        const checkedProjectIds: Array<ProjectId> = [];
-        const task = {
-          id: taskId,
-          threadId: parentThreadId,
-          origin: "app_owned",
-          childThreadId,
-          providerInstanceId: codexInstanceId,
-          model: "gpt-5.4",
-          status: "running",
-          result: null,
-        };
-        const dependencies = Layer.mergeAll(
-          Layer.mock(ThreadManagementService.ThreadManagementService)({
-            hasReceipt: () => Effect.succeed(false),
-            isProviderInstanceEnabledForProject: ({ projectId: checked }) => {
-              checkedProjectIds.push(checked);
-              return Effect.succeed(true);
-            },
-            getThreadRecords: (threadId) =>
-              Effect.succeed(
-                threadId === parentThreadId
-                  ? parentProjection(commands.length > 0 ? [task] : [])
-                  : childProjection,
-              ),
-            dispatch: (command) =>
-              Effect.sync(() => {
-                commands.push(command);
-                return {
-                  sequence: 1,
-                  storedEvents: [{ event: { type: "subagent.updated", payload: task } }],
-                } as never;
+          const childHead = (yield* git.resolveCommit({ cwd: childRoot, revision: "HEAD" }))
+            .commitSha;
+          const otherProjectId = ProjectId.make("project:other-local-repo");
+          const commands: Array<OrchestrationV2ServerCommand> = [];
+          const checkedProjectIds: Array<ProjectId> = [];
+          const task = makeSubagent({
+            id: taskId,
+            threadId: parentThreadId,
+            childThreadId,
+            providerInstanceId: codexInstanceId,
+            model: "gpt-5.4",
+            status: "running",
+          });
+          yield* Effect.gen(function* () {
+            const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+            yield* service.delegateTask(scope, {
+              task: "Work in the other local project.",
+              target: {
+                driverKind: ProviderDriverKind.make("codex"),
+                projectId: otherProjectId,
+              },
+              isolation: "worktree",
+              mode: "async",
+              clientRequestId: "cross-project-local-worktree",
+            });
+            const dispatched = commands[0] as {
+              projectId?: ProjectId;
+              workspaceStrategy?: object;
+            };
+            assert.equal(dispatched.projectId, otherProjectId);
+            assert.deepEqual(dispatched.workspaceStrategy, {
+              type: "worktree",
+              baseRef: childHead,
+              startFromOrigin: false,
+            });
+            assert.deepEqual(checkedProjectIds, [otherProjectId]);
+          }).pipe(
+            Effect.provide(
+              layerOrchestratorMcp({
+                providers: [
+                  providerSnapshot({
+                    instanceId: codexInstanceId,
+                    driver: ProviderDriverKind.make("codex"),
+                    model: "gpt-5.4",
+                  }),
+                ],
+                adapterInstanceIds: [codexInstanceId],
+                wrapThreads: (real) =>
+                  ThreadManagementService.ThreadManagementService.of({
+                    ...real,
+                    hasReceipt: () => Effect.succeed(false),
+                    isProviderInstanceEnabledForProject: ({ projectId: checked }) => {
+                      checkedProjectIds.push(checked);
+                      return Effect.succeed(true);
+                    },
+                    getThreadRecords: (threadId) =>
+                      Effect.succeed(
+                        threadId === parentThreadId
+                          ? parentProjection(commands.length > 0 ? [task] : [])
+                          : childProjection,
+                      ),
+                    dispatch: (command) =>
+                      Effect.sync(() => {
+                        commands.push(command);
+                        return {
+                          sequence: 1,
+                          storedEvents: [subagentUpdatedEvent(1, task)],
+                        };
+                      }),
+                  }),
+                wrapProjects: (real) =>
+                  ProjectService.ProjectService.of({
+                    ...real,
+                    getById: (requestedId) =>
+                      requestedId === otherProjectId
+                        ? Effect.succeedSome(
+                            makeProject({
+                              id: otherProjectId,
+                              title: "other-repo",
+                              workspaceRoot: childRoot,
+                            }),
+                          )
+                        : requestedId === projectId
+                          ? Effect.succeedSome(
+                              makeProject({
+                                id: projectId,
+                                title: "parent",
+                                workspaceRoot: parentRoot,
+                              }),
+                            )
+                          : Effect.succeedNone,
+                  }),
+                wrapThreadLaunch: (real) =>
+                  ThreadLaunchService.ThreadLaunchService.of({
+                    ...real,
+                    isNonGitProject: () => Effect.succeed(false),
+                    childWorktreeRepositories: () => Effect.undefined,
+                  }),
               }),
-          }),
-          ServerSettings.layerTest(),
-          providerRegistryLayer([
-            providerSnapshot({
-              instanceId: codexInstanceId,
-              driver: ProviderDriverKind.make("codex"),
-              model: "gpt-5.4",
-            }),
-          ]),
-          adapterRegistryLayer([codexInstanceId]),
-          Layer.mock(ProjectService.ProjectService)({
-            getById: (requestedId) =>
-              requestedId === otherProjectId
-                ? Effect.succeedSome({
-                    id: otherProjectId,
-                    title: "other-repo",
-                    workspaceRoot: childRoot,
-                  } as never)
-                : requestedId === projectId
-                  ? Effect.succeedSome({
-                      id: projectId,
-                      title: "parent",
-                      workspaceRoot: parentRoot,
-                    } as never)
-                  : Effect.succeedNone,
-          }),
-          Layer.mock(SecretRequests.SecretRequests)({}),
-          Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-          Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-          Layer.mock(ThreadLaunchService.ThreadLaunchService)({
-            isNonGitProject: () => Effect.succeed(false),
-          }),
-          Layer.succeed(GitVcsDriver.GitVcsDriver, git),
-        );
-        yield* Effect.gen(function* () {
-          const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-          yield* service.delegateTask(scope, {
-            task: "Work in the other local project.",
-            target: {
-              driverKind: ProviderDriverKind.make("codex"),
-              projectId: otherProjectId,
-            },
-            isolation: "worktree",
-            mode: "async",
-            clientRequestId: "cross-project-local-worktree",
-          });
-          const dispatched = commands[0] as {
-            projectId?: ProjectId;
-            workspaceStrategy?: { type?: string; baseRef?: string; startFromOrigin?: boolean };
-          };
-          assert.equal(dispatched.projectId, otherProjectId);
-          assert.deepEqual(dispatched.workspaceStrategy, {
-            type: "worktree",
-            baseRef: childHead,
-            startFromOrigin: false,
-          });
-          assert.deepEqual(checkedProjectIds, [otherProjectId]);
-        }).pipe(Effect.provide(OrchestratorMcpService.layer.pipe(Layer.provide(dependencies))));
-      }).pipe(
-        Effect.provide(
-          Layer.mergeAll(
-            NodeServices.layer,
-            NodeCrypto.layer,
-            GitVcsDriver.layer.pipe(
-              Layer.provideMerge(
-                ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-delegate-cross-" }),
-              ),
-              Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
             ),
-          ),
-        ),
-        Effect.scoped,
+          );
+        }),
       ),
   );
 
