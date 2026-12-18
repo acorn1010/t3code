@@ -615,6 +615,62 @@ describe("providerMaintenanceRunner", () => {
   );
 
   it.effect.each([
+    { name: "upgraded", versionAfter: "1.1.0", status: "succeeded" },
+    { name: "unchanged", versionAfter: undefined, status: "failed" },
+  ] as const)(
+    "a Homebrew update that exits nonzero is judged by the installed version ($name)",
+    (testCase) =>
+      Effect.gen(function* () {
+        const { registry } = yield* makeRegistry(
+          baseProvider,
+          testCase.versionAfter === undefined
+            ? undefined
+            : { installedVersionAfterUpdate: testCase.versionAfter },
+        );
+        const maintenance = {
+          ...makeProviderMaintenanceCapabilities({
+            provider: CODEX_DRIVER,
+            packageName: null,
+            updateExecutable: "brew",
+            updateArgs: ["upgrade", "--cask", "codex"],
+            updateLockKey: "homebrew",
+          }),
+          latestVersion: "1.1.0",
+        };
+        const updater = yield* makeTestRunner({
+          ...registry,
+          getProviderMaintenanceCapabilitiesForInstance: () => Effect.succeed(maintenance),
+        });
+
+        const result = yield* updater.updateProvider(CODEX_DRIVER);
+        const state = result.providers[0]?.updateState;
+        assert.equal(state?.status, testCase.status);
+        assert.equal(
+          state?.message,
+          testCase.status === "succeeded"
+            ? "Provider updated. Homebrew also reported: Error: Your Command Line Tools (CLT) does not support macOS 27."
+            : "Update command exited with code 1: Error: Your Command Line Tools (CLT) does not support macOS 27.",
+        );
+        assert.include(state?.output ?? "", "codex was successfully upgraded!");
+      }).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            NodeFileSystem.layer,
+            Layer.succeed(HostProcess.Environment, {}),
+            layerNonWindowsPlatform,
+            layerLatestVersionHttpClient("1.1.0"),
+            layerMockSpawner(() => ({
+              code: 1,
+              stdout: "==> Upgrading codex\n🍺  codex was successfully upgraded!\n",
+              stderr:
+                "Error: Your Command Line Tools (CLT) does not support macOS 27.\nIt is either outdated or was modified.\n",
+            })),
+          ),
+        ),
+      ),
+  );
+
+  it.effect.each([
     { name: "succeeds", failure: undefined, status: "succeeded", message: "Provider updated." },
     { name: "fails", failure: "Download failed.", status: "failed", message: "Download failed." },
   ] as const)("runs a managed runtime update without a command: $name", (testCase) => {

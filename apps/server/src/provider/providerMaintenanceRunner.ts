@@ -355,6 +355,10 @@ function isOutdatedProvider(provider: ServerProvider | undefined): boolean {
   return provider?.versionAdvisory?.status === "behind_latest";
 }
 
+function installedVersionOf(provider: ServerProvider): string | null | undefined {
+  return provider.installedVersion !== undefined ? provider.installedVersion : provider.version;
+}
+
 function isStillInstalled(provider: ServerProvider): boolean {
   return provider.installed;
 }
@@ -795,7 +799,12 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
                 }),
               );
             }
-            if (result.exitCode !== 0) {
+            // Homebrew can upgrade the package and still exit nonzero: since Homebrew 7 every
+            // `brew upgrade` on macOS rebuilds pkgconf from source after an OS upgrade, which fails
+            // until the Command Line Tools match. The installed version decides there instead.
+            const homebrewFailed =
+              command?.lockKey === HOMEBREW_UPDATE_LOCK_KEY && result.exitCode !== 0;
+            if (result.exitCode !== 0 && !homebrewFailed) {
               yield* Effect.logWarning("Provider update command failed", {
                 provider,
                 command: command && describeCommand(command),
@@ -833,10 +842,7 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
             const couldNotVerify =
               verifiedProviders.length === 0 ||
               verifiedProviders.some((verifiedProvider) => {
-                const installedVersion =
-                  verifiedProvider.installedVersion !== undefined
-                    ? verifiedProvider.installedVersion
-                    : verifiedProvider.version;
+                const installedVersion = installedVersionOf(verifiedProvider);
                 return (
                   !isStillInstalled(verifiedProvider) ||
                   (verifiedProvider.status === "error" &&
@@ -853,6 +859,45 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
             const stillOutdated =
               targetVersion === undefined &&
               verifiedProviders.some((verifiedProvider) => isOutdatedProvider(verifiedProvider));
+            if (homebrewFailed) {
+              const expectedVersion = (targetVersion ?? candidateVersion)?.replace(/^v/, "");
+              const reachedExpected =
+                expectedVersion !== undefined &&
+                verifiedProviders.length > 0 &&
+                verifiedProviders.every(
+                  (verifiedProvider) =>
+                    installedVersionOf(verifiedProvider)?.replace(/^v/, "") === expectedVersion,
+                );
+              if (couldNotVerify || stillOutdated || !reachedExpected) {
+                yield* Effect.logWarning("Provider update command failed", {
+                  provider,
+                  command: command && describeCommand(command),
+                  exitCode: result.exitCode,
+                  output: commandOutput(result),
+                });
+                return yield* finish(
+                  makeUpdateState({
+                    status: "failed",
+                    startedAt,
+                    finishedAt,
+                    message: failureMessage(result),
+                    output: commandOutput(result),
+                  }),
+                );
+              }
+              const reason = failureReason(result);
+              return yield* finish(
+                makeUpdateState({
+                  status: "succeeded",
+                  startedAt,
+                  finishedAt,
+                  message: reason
+                    ? `Provider updated. Homebrew also reported: ${reason}`
+                    : "Provider updated. Homebrew also reported an error.",
+                  output: commandOutput(result),
+                }),
+              );
+            }
             return yield* finish(
               makeUpdateState({
                 status: couldNotVerify || stillOutdated ? "unchanged" : "succeeded",
