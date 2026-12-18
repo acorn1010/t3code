@@ -1605,6 +1605,26 @@
       }
     ]
   ],
+  "9e332b03b9a2e3e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Managed background processes ", ["count"], " time"],
+        "other": ["Managed background processes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8cc73a43e25a8768": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to manage background processes ", ["count"], " time"],
+        "other": ["Tried to manage background processes ", ["count"], " times"]
+      }
+    ]
+  ],
   "52e7d684c3a53745": [
     [
       "count",
@@ -4304,6 +4324,7 @@
   "82aeb2358dc16045": ["Oczekiwanie na ", ["groups"]],
   "1bd9dfcadea4c554": ["Wykonywanie: ", ["groups"]],
   "4b4347a583a51a97": "Czeka na ciebie",
+  "32b1b93f252b6bee": "Needs answer",
   "2b33fbdee40824e8": "Czeka na ciebie",
   "94d9357656f20c22": ["Czeka na ciebie · ", ["tasks"]],
   "d0a56145cb89b208": "Oczekiwanie na subagenta",
@@ -7447,6 +7468,8 @@
   "0a11016604287688": "Znajdź na stronie w przeglądarce",
   "1e4799a24780496c": "Skopiuj link do promptu",
   "e7c030ee935e6eff": "Skopiuj link do promptu z repo i modelem",
+  "53b976f5299cbb67": "Copy conversation",
+  "aa820c04a38e7245": "Copy full chat",
   "646a8bc95b317f8c": "Skopiuj wątek",
   "a9d175e987c826db": "Powiąż pull request z wątkiem",
   "521642b9445bb6f1": "Pokaż powiązane elementy",
@@ -7461,6 +7484,7 @@
   "6e63446be265174c": "Otwórz zgłoszenia",
   "c239ef746faef305": "Użyj T3 Code w innej aplikacji (MCP)",
   "c4a57796810f295b": "Otwórz przepływy pracy",
+  "ece249f75b6aff03": "Go to next thread that needs you",
   "cb786d50180baabf": "Otwórz użycie",
   "43bf8f748f083289": "Przejdź do następnego obszaru workspace",
   "b67bb846c01caafa": "Przejdź do poprzedniego obszaru workspace",
@@ -8652,8 +8676,6 @@
   "8df5e79b235d946a": ["Ponowne generowanie… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Wygeneruj ponownie tytuły (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Odepnij (", ["count"], ")"],
-  "652b166e9c350086": "Oczekuje na zatwierdzenie",
-  "1fa6718f54a57470": "Oczekuje na dane",
   "058666c8064ee0d4": "Prośba gościa",
   "81637e5d81ca080e": "Łączenie",
   "290697130e4e1406": "Ponowne łączenie",
@@ -8747,6 +8769,7 @@
     ]
   ],
   "a23adc330fb9a3a3": "Pokaż mniej",
+  "6c0cbb43e05b3a05": "Needs you",
   "1c8202dc72ed807c": "Przypięte",
   "3b9253caa570fffe": "Aktywne",
   "abfca5724188e907": "Pracujące",
@@ -9300,7 +9323,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9309,7 +9336,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9318,7 +9349,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9327,7 +9362,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -9600,6 +9639,8 @@
   "b342eb56e62beedd": "Zgodnie z ustawieniami",
   "8f769eaef1b7d7e8": "Nigdy",
   "53f81ff92ff07943": "Identyfikator wątku",
+  "1ee864a39c28eeb6": "Conversation",
+  "010ebbce24453da2": "Full chat",
   "875235e18aff9e7e": "Zarchiwizuj wątek",
   "22cdd22bba830acc": "Usuń",
   "6ac6617c5cc58099": "Generowanie tytułu nie powiodło się.",
@@ -10042,6 +10083,19 @@
       }
     ]
   ],
+  "1fe0bca0e9a9eb4e": "Clipboard API is unavailable while copying the chat.",
+  "bd718ff67a7e2f20": "Failed to copy the chat to the clipboard.",
+  "c0424b4107b7da04": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Copied ", ["count"], " message"],
+        "other": ["Copied ", ["count"], " messages"]
+      }
+    ]
+  ],
+  "de4d22aff8448cca": "Could not copy chat",
   "7bd8c69e96c39d0f": "Clipboard API jest niedostępne podczas kopiowania linku pull requesta.",
   "094eb44f1a7fd0a1": "Nie udało się skopiować linku pull requesta do schowka.",
   "4bb536911ff6387f": "Clipboard API jest niedostępne podczas kopiowania wątku.",
@@ -10142,6 +10196,7 @@
       }
     ]
   ],
+  "79b82e8d4324d37f": "No thread needs you",
   "81f473568aa60ee9": ["Mikrofon ", ["number"]],
   "a4f79a86f16abbaf": "Transkrypcja głosowa nie jest przygotowana.",
   "23b31ad724242aba": "Przetwarzanie mikrofonu nie powiodło się.",
@@ -10821,6 +10876,16 @@
   "5c40f1cc9782862d": "Kliknij, aby pokazać konto",
   "e8077c880effb48e": "Kliknij, aby ukryć konto",
   "6df4c22a9ae17336": "Zarządzaj użyciem",
+  "46e7ce31cc7f2379": ["Last turn output speed: ", ["rate"], " tokens per second"],
+  "4e93398187ffe236": [["rate"], " tok/s"],
+  "05b098402cda198b": ["Last turn: ", ["tokens"], " output tokens in ", ["seconds"], " s"],
+  "8ec443e3bc98ef41": "Model time only. Tool runs and waits for you are left out.",
+  "8725acd330e4c1e4": "Whole turn time. Tool runs and waits for you are included.",
+  "3587326853bf3e5c": ["Context: ", ["used"], " / ", ["max"], " tokens (", ["percent"], "%)"],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "180a6369f4cca57d": "Copy chat as Markdown",
+  "462629a3fce48d47": "Copy conversation",
+  "274a952a17cb6cbd": "Copy full chat",
   "afdcf9a76edcdcff": [["additions"], " dodanych, ", ["deletions"], " usuniętych"],
   "4c363d865e9f082e": "Wybierz projekt",
   "348af08b0abfeedd": "Dodaj projekt",
@@ -12132,6 +12197,7 @@
     ["scriptName"],
     ". Pokaż postęp konfiguracji."
   ],
+  "b74e4f34a4726ca7": "Waiting for you",
   "ff6edf13509031be": "Konfigurowanie worktree…",
   "eb06160a98c4dd18": [
     "Działa od ",
@@ -14774,7 +14840,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16627,7 +16703,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17406,7 +17489,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -18957,6 +19045,7 @@
   "b81f5fc9003057ee": "Wątek: Poprzednia tura",
   "173fd40dfa216f55": "Wątek: Następna tura",
   "30d79ff11cedf981": "Wątek: Przełącz stan przeczytania",
+  "3a23d73a3a244890": "Thread: Next That Needs You",
   "f3d8f81de0f3f663": "Wątek: Dokończ",
   "81af34b9e2bb4ed7": "Wątek: Przypnij",
   "8298dd9ebe225f36": "Wątek: Wygeneruj ponownie tytuł",
@@ -23203,7 +23292,7 @@
   "a64bf8a49e0b84ca": "Pracuje",
   "9842880493c5d4b3": "Czeka",
   "4e36ecfa529e06a6": "Zatwierdzenie",
-  "853f8ef3cf7eddc8": "Wejście",
+  "4db1120a9fdd6140": "Question",
   "6a2627f2d443b9d1": "Żądanie",
   "4e2cda7e59c8b279": "Ograniczone",
   "f2c2d92538d121a6": "Niepowodzenie",
@@ -25431,8 +25520,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25456,11 +25558,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

@@ -1273,6 +1273,26 @@
       }
     ]
   ],
+  "9e332b03b9a2e3e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Managed background processes ", ["count"], " time"],
+        "other": ["Managed background processes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8cc73a43e25a8768": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to manage background processes ", ["count"], " time"],
+        "other": ["Tried to manage background processes ", ["count"], " times"]
+      }
+    ]
+  ],
   "52e7d684c3a53745": [
     [
       "count",
@@ -3247,6 +3267,7 @@
   "82aeb2358dc16045": [["groups"], " 대기 중"],
   "1bd9dfcadea4c554": [["groups"], " 실행 중"],
   "4b4347a583a51a97": "조치 필요",
+  "32b1b93f252b6bee": "Needs answer",
   "2b33fbdee40824e8": "조치 필요",
   "94d9357656f20c22": ["사용자 작업 대기 중 · ", ["tasks"]],
   "d0a56145cb89b208": "서브에이전트 대기 중",
@@ -6251,6 +6272,8 @@
   "0a11016604287688": "브라우저 페이지에서 찾기",
   "1e4799a24780496c": "프롬프트 링크 복사",
   "e7c030ee935e6eff": "저장소 및 모델 포함 프롬프트 링크 복사",
+  "53b976f5299cbb67": "Copy conversation",
+  "aa820c04a38e7245": "Copy full chat",
   "646a8bc95b317f8c": "스레드 복사",
   "a9d175e987c826db": "스레드에 풀 리퀘스트 연결",
   "521642b9445bb6f1": "연결된 항목 표시",
@@ -6265,6 +6288,7 @@
   "6e63446be265174c": "이슈 열기",
   "c239ef746faef305": "다른 앱에서 T3 Code 사용(MCP)",
   "c4a57796810f295b": "워크플로 열기",
+  "ece249f75b6aff03": "Go to next thread that needs you",
   "cb786d50180baabf": "사용량 열기",
   "43bf8f748f083289": "다음 작업 영역으로 포커스 이동",
   "b67bb846c01caafa": "이전 작업 영역으로 포커스 이동",
@@ -7397,8 +7421,6 @@
   "8df5e79b235d946a": ["다시 생성하는 중… (", ["count"], ")"],
   "d5c00487eb087c4c": ["제목 다시 생성(", ["count"], ")"],
   "b94750dcbef2bb4d": ["고정 해제(", ["count"], ")"],
-  "652b166e9c350086": "승인 대기 중",
-  "1fa6718f54a57470": "입력 대기 중",
   "058666c8064ee0d4": "게스트 요청",
   "81637e5d81ca080e": "연결하는 중",
   "290697130e4e1406": "다시 연결 중",
@@ -7483,6 +7505,7 @@
     ]
   ],
   "a23adc330fb9a3a3": "간략히 보기",
+  "6c0cbb43e05b3a05": "Needs you",
   "1c8202dc72ed807c": "고정됨",
   "3b9253caa570fffe": "활성",
   "abfca5724188e907": "작업 중",
@@ -7838,7 +7861,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -8098,6 +8129,8 @@
   "b342eb56e62beedd": "설정 따르기",
   "8f769eaef1b7d7e8": "안 함",
   "53f81ff92ff07943": "스레드 ID",
+  "1ee864a39c28eeb6": "Conversation",
+  "010ebbce24453da2": "Full chat",
   "875235e18aff9e7e": "스레드 보관",
   "22cdd22bba830acc": "삭제",
   "6ac6617c5cc58099": "제목을 생성하지 못했습니다.",
@@ -8480,6 +8513,19 @@
       }
     ]
   ],
+  "1fe0bca0e9a9eb4e": "Clipboard API is unavailable while copying the chat.",
+  "bd718ff67a7e2f20": "Failed to copy the chat to the clipboard.",
+  "c0424b4107b7da04": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Copied ", ["count"], " message"],
+        "other": ["Copied ", ["count"], " messages"]
+      }
+    ]
+  ],
+  "de4d22aff8448cca": "Could not copy chat",
   "7bd8c69e96c39d0f": "풀 리퀘스트 링크를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "094eb44f1a7fd0a1": "풀 리퀘스트 링크를 클립보드에 복사하지 못했습니다.",
   "4bb536911ff6387f": "스레드를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
@@ -8573,6 +8619,7 @@
       }
     ]
   ],
+  "79b82e8d4324d37f": "No thread needs you",
   "81f473568aa60ee9": ["마이크 ", ["number"]],
   "a4f79a86f16abbaf": "음성 받아쓰기가 준비되지 않았습니다.",
   "23b31ad724242aba": "마이크 처리에 실패했습니다.",
@@ -9212,6 +9259,16 @@
   "5c40f1cc9782862d": "클릭하여 계정 표시",
   "e8077c880effb48e": "클릭하여 계정 숨기기",
   "6df4c22a9ae17336": "사용량 관리",
+  "46e7ce31cc7f2379": ["Last turn output speed: ", ["rate"], " tokens per second"],
+  "4e93398187ffe236": [["rate"], " tok/s"],
+  "05b098402cda198b": ["Last turn: ", ["tokens"], " output tokens in ", ["seconds"], " s"],
+  "8ec443e3bc98ef41": "Model time only. Tool runs and waits for you are left out.",
+  "8725acd330e4c1e4": "Whole turn time. Tool runs and waits for you are included.",
+  "3587326853bf3e5c": ["Context: ", ["used"], " / ", ["max"], " tokens (", ["percent"], "%)"],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "180a6369f4cca57d": "Copy chat as Markdown",
+  "462629a3fce48d47": "Copy conversation",
+  "274a952a17cb6cbd": "Copy full chat",
   "afdcf9a76edcdcff": ["추가 ", ["additions"], "개, 삭제 ", ["deletions"], "개"],
   "4c363d865e9f082e": "프로젝트 선택",
   "348af08b0abfeedd": "프로젝트 추가",
@@ -10460,6 +10517,7 @@
     ["scriptName"],
     ". 설정 진행 상황을 표시합니다."
   ],
+  "b74e4f34a4726ca7": "Waiting for you",
   "ff6edf13509031be": "워크트리 설정 중…",
   "eb06160a98c4dd18": [
     "작업 중 ",
@@ -12892,9 +12950,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14443,7 +14507,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14475,8 +14546,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -15123,7 +15210,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -16544,6 +16639,7 @@
   "b81f5fc9003057ee": "스레드: 이전 턴",
   "173fd40dfa216f55": "스레드: 다음 턴",
   "30d79ff11cedf981": "스레드: 읽음/읽지 않음 전환",
+  "3a23d73a3a244890": "Thread: Next That Needs You",
   "f3d8f81de0f3f663": "스레드: 정리",
   "81af34b9e2bb4ed7": "스레드: 고정",
   "8298dd9ebe225f36": "스레드: 제목 다시 생성",
@@ -20515,7 +20611,7 @@
   "a64bf8a49e0b84ca": "작업 중",
   "9842880493c5d4b3": "대기 중",
   "4e36ecfa529e06a6": "승인",
-  "853f8ef3cf7eddc8": "입력",
+  "4db1120a9fdd6140": "Question",
   "6a2627f2d443b9d1": "요청",
   "4e2cda7e59c8b279": "한도 도달",
   "f2c2d92538d121a6": "실패",
@@ -22382,8 +22478,24 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22398,8 +22510,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22473,8 +22601,21 @@
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
-    { "i": 1, "v": "v" }
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "을(를) 통한 "
+      ]
+    },
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -22497,11 +22638,21 @@
     " 소유자 설정을 따릅니다."
   ],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "기본값(",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "기본값",
   "9074ac3bf0bf490a": [
     "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     "은(는) 기본 계정을 사용합니다."
   ],
   "4e1b110c75783939": "재정의 해제",

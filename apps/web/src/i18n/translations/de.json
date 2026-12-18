@@ -1413,6 +1413,26 @@
       }
     ]
   ],
+  "9e332b03b9a2e3e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Managed background processes ", ["count"], " time"],
+        "other": ["Managed background processes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8cc73a43e25a8768": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to manage background processes ", ["count"], " time"],
+        "other": ["Tried to manage background processes ", ["count"], " times"]
+      }
+    ]
+  ],
   "52e7d684c3a53745": [
     [
       "count",
@@ -3665,6 +3685,7 @@
   "82aeb2358dc16045": ["Wartet auf ", ["groups"]],
   "1bd9dfcadea4c554": ["Führt ", ["groups"], " aus"],
   "4b4347a583a51a97": "Braucht dich",
+  "32b1b93f252b6bee": "Needs answer",
   "2b33fbdee40824e8": "Braucht dich",
   "94d9357656f20c22": ["Wartet auf dich · ", ["tasks"]],
   "d0a56145cb89b208": "Wartet auf einen Subagenten",
@@ -6784,6 +6805,8 @@
   "0a11016604287688": "Auf der Seite im Browser suchen",
   "1e4799a24780496c": "Prompt-Link kopieren",
   "e7c030ee935e6eff": "Prompt-Link mit Repo und Modell kopieren",
+  "53b976f5299cbb67": "Copy conversation",
+  "aa820c04a38e7245": "Copy full chat",
   "646a8bc95b317f8c": "Thread kopieren",
   "a9d175e987c826db": "Pull Request mit Thread verknüpfen",
   "521642b9445bb6f1": "Verknüpfte Elemente anzeigen",
@@ -6798,6 +6821,7 @@
   "6e63446be265174c": "Issues öffnen",
   "c239ef746faef305": "T3 Code in einer anderen App verwenden (MCP)",
   "c4a57796810f295b": "Workflows öffnen",
+  "ece249f75b6aff03": "Go to next thread that needs you",
   "cb786d50180baabf": "Nutzung öffnen",
   "43bf8f748f083289": "Nächsten Arbeitsbereich fokussieren",
   "b67bb846c01caafa": "Vorherigen Arbeitsbereich fokussieren",
@@ -7944,8 +7968,6 @@
   "8df5e79b235d946a": ["Wird neu erzeugt… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Titel neu erzeugen (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Loslösen (", ["count"], ")"],
-  "652b166e9c350086": "Genehmigung ausstehend",
-  "1fa6718f54a57470": "Wartet auf Eingabe",
   "058666c8064ee0d4": "Gastanfrage",
   "81637e5d81ca080e": "Verbinde",
   "290697130e4e1406": "Verbindung wird wiederhergestellt",
@@ -8033,6 +8055,7 @@
     ]
   ],
   "a23adc330fb9a3a3": "Weniger anzeigen",
+  "6c0cbb43e05b3a05": "Needs you",
   "1c8202dc72ed807c": "Angeheftet",
   "3b9253caa570fffe": "Aktiv",
   "abfca5724188e907": "In Arbeit",
@@ -8735,6 +8758,8 @@
   "b342eb56e62beedd": "Einstellungen folgen",
   "8f769eaef1b7d7e8": "Nie",
   "53f81ff92ff07943": "Thread-ID",
+  "1ee864a39c28eeb6": "Conversation",
+  "010ebbce24453da2": "Full chat",
   "875235e18aff9e7e": "Thread archivieren",
   "22cdd22bba830acc": "Löschen",
   "6ac6617c5cc58099": "Titelerzeugung fehlgeschlagen.",
@@ -9165,6 +9190,19 @@
       }
     ]
   ],
+  "1fe0bca0e9a9eb4e": "Clipboard API is unavailable while copying the chat.",
+  "bd718ff67a7e2f20": "Failed to copy the chat to the clipboard.",
+  "c0424b4107b7da04": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Copied ", ["count"], " message"],
+        "other": ["Copied ", ["count"], " messages"]
+      }
+    ]
+  ],
+  "de4d22aff8448cca": "Could not copy chat",
   "7bd8c69e96c39d0f": "Die Zwischenablage-API ist beim Kopieren des Pull-Request-Links nicht verfügbar.",
   "094eb44f1a7fd0a1": "Der Pull-Request-Link konnte nicht in die Zwischenablage kopiert werden.",
   "4bb536911ff6387f": "Die Zwischenablage-API ist beim Kopieren des Threads nicht verfügbar.",
@@ -9262,6 +9300,7 @@
       }
     ]
   ],
+  "79b82e8d4324d37f": "No thread needs you",
   "81f473568aa60ee9": ["Mikrofon ", ["number"]],
   "a4f79a86f16abbaf": "Die Sprachtranskription ist nicht vorbereitet.",
   "23b31ad724242aba": "Verarbeitung des Mikrofons fehlgeschlagen.",
@@ -9922,6 +9961,16 @@
   "5c40f1cc9782862d": "Klicken, um das Konto anzuzeigen",
   "e8077c880effb48e": "Klicken, um das Konto auszublenden",
   "6df4c22a9ae17336": "Nutzung verwalten",
+  "46e7ce31cc7f2379": ["Last turn output speed: ", ["rate"], " tokens per second"],
+  "4e93398187ffe236": [["rate"], " tok/s"],
+  "05b098402cda198b": ["Last turn: ", ["tokens"], " output tokens in ", ["seconds"], " s"],
+  "8ec443e3bc98ef41": "Model time only. Tool runs and waits for you are left out.",
+  "8725acd330e4c1e4": "Whole turn time. Tool runs and waits for you are included.",
+  "3587326853bf3e5c": ["Context: ", ["used"], " / ", ["max"], " tokens (", ["percent"], "%)"],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "180a6369f4cca57d": "Copy chat as Markdown",
+  "462629a3fce48d47": "Copy conversation",
+  "274a952a17cb6cbd": "Copy full chat",
   "afdcf9a76edcdcff": [["additions"], " Hinzufügungen, ", ["deletions"], " Löschungen"],
   "4c363d865e9f082e": "Projekt wählen",
   "348af08b0abfeedd": "Projekt hinzufügen",
@@ -11247,6 +11296,7 @@
     ["scriptName"],
     ". Fortschritt anzeigen."
   ],
+  "b74e4f34a4726ca7": "Waiting for you",
   "ff6edf13509031be": "Worktree wird eingerichtet…",
   "eb06160a98c4dd18": [
     "Arbeitet seit ",
@@ -13779,7 +13829,17 @@
   "ec4bf0bce12d6b9c": "Wird verknüpft...",
   "3e42814d5a07cf27": "Verknüpfen",
   "2fa87a620c5db1e0": "Pull Request verknüpfen",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " möchte mergen in ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " möchte mergen in ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Maintainer-Zugriff konnte nicht gespeichert werden",
   "0132728080519974": [
     [
@@ -15358,7 +15418,14 @@
   "90084d8fffa782d8": "Von dir verknüpft",
   "d7ed527e069220cf": "Aus diesem Thread erstellt",
   "8f6d43742110dd63": "Vom Agenten verknüpft",
-  "a3d03da7c8b9912e": ["verknüpft", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "verknüpft",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Im Stack gefunden",
   "edd5611a96a67013": "Verworfen",
   "3d6039f3e56f6448": "Warte auf Status des Hosts",
@@ -15387,10 +15454,24 @@
   "5f029a6440de2840": "Verknüpfte Elemente nicht verfügbar",
   "f4c3f09d10b451b3": "Die Umgebung des Threads ist nicht verfügbar.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " verknüpft"], "other": [["count"], " verknüpft"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verknüpft"],
+        "other": [["count"], " verknüpft"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " offen"], "other": [["count"], " offen"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " offen"],
+        "other": [["count"], " offen"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Beobachtet: Der Agent wird geweckt, wenn Checks fertig sind, jemand kommentiert oder der Branch Konflikte hat",
   "15a560968264b0ed": "Öffnen",
@@ -16090,7 +16171,16 @@
   "e05df18a60c4310e": "Gemeinsame Richtlinie",
   "1a242d5421628927": "Steuert, ob Hintergrundarbeit laufen darf, nachdem ein abonniertes Intervall ausgelöst wurde.",
   "77fdf9a4e5c0285d": "Status der Remote-Branches im Hintergrund aktualisieren.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "Sekunde", "other": "Sekunden" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "Sekunde",
+        "other": "Sekunden"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall für Anbieterzustand",
   "bae66b38e31db722": "Verfügbarkeit, Versionen und Anmeldestatus der Anbieter aktualisieren. Aktualisierungen des Modellkatalogs folgen den Update-Prüfungen der Anbieter.",
   "4105164e21ea3baf": "Energiemonitor des Hosts",
@@ -17583,6 +17673,7 @@
   "b81f5fc9003057ee": "Thread: Vorherige Runde",
   "173fd40dfa216f55": "Thread: Nächste Runde",
   "30d79ff11cedf981": "Thread: Zwischen gelesen und ungelesen wechseln",
+  "3a23d73a3a244890": "Thread: Next That Needs You",
   "f3d8f81de0f3f663": "Thread: Erledigen",
   "81af34b9e2bb4ed7": "Thread: Anheften",
   "8298dd9ebe225f36": "Thread: Titel neu erzeugen",
@@ -21675,7 +21766,7 @@
   "a64bf8a49e0b84ca": "Arbeitet",
   "9842880493c5d4b3": "Wartet",
   "4e36ecfa529e06a6": "Genehmigung",
-  "853f8ef3cf7eddc8": "Eingabe",
+  "4db1120a9fdd6140": "Question",
   "6a2627f2d443b9d1": "Anfrage",
   "4e2cda7e59c8b279": "Limitiert",
   "f2c2d92538d121a6": "Fehlgeschlagen",
@@ -23799,8 +23890,21 @@
   "a0a40e4f3b7652dd": [["label"], ": Einträge"],
   "6bfbb7478e35f0f6": "Wörterbuch",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" über ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " über ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "c626556267b04869": "Das Diktat wurde nicht gesendet. Sichere oder entferne die Schlüssel im ursprünglichen Entwurf und sende ihn erneut.",
@@ -23824,11 +23928,21 @@
     " in den Versionskontrolle-Einstellungen."
   ],
   "a21254b9f28477f8": [["label"], " Konto für ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Diese Anmeldung ist nicht mehr angemeldet, daher verwendet ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " das Standardkonto."
   ],
   "4e1b110c75783939": "Überschreibung entfernen",

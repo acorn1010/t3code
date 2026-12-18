@@ -1408,6 +1408,26 @@
       }
     ]
   ],
+  "9e332b03b9a2e3e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Managed background processes ", ["count"], " time"],
+        "other": ["Managed background processes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8cc73a43e25a8768": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to manage background processes ", ["count"], " time"],
+        "other": ["Tried to manage background processes ", ["count"], " times"]
+      }
+    ]
+  ],
   "52e7d684c3a53745": [
     [
       "count",
@@ -3624,6 +3644,7 @@
   "82aeb2358dc16045": ["Esperando a ", ["groups"]],
   "1bd9dfcadea4c554": ["Ejecutando ", ["groups"]],
   "4b4347a583a51a97": "Te necesita",
+  "32b1b93f252b6bee": "Needs answer",
   "2b33fbdee40824e8": "Te necesita",
   "94d9357656f20c22": ["Esperándote · ", ["tasks"]],
   "d0a56145cb89b208": "Esperando a un subagente",
@@ -6710,6 +6731,8 @@
   "0a11016604287688": "Buscar en la página del navegador",
   "1e4799a24780496c": "Copiar enlace del prompt",
   "e7c030ee935e6eff": "Copiar enlace del prompt con repositorio y modelo",
+  "53b976f5299cbb67": "Copy conversation",
+  "aa820c04a38e7245": "Copy full chat",
   "646a8bc95b317f8c": "Copiar hilo",
   "a9d175e987c826db": "Vincular una pull request al hilo",
   "521642b9445bb6f1": "Mostrar elementos vinculados",
@@ -6724,6 +6747,7 @@
   "6e63446be265174c": "Abrir issues",
   "c239ef746faef305": "Usar T3 Code en otra app (MCP)",
   "c4a57796810f295b": "Abrir flujos de trabajo",
+  "ece249f75b6aff03": "Go to next thread that needs you",
   "cb786d50180baabf": "Abrir uso",
   "43bf8f748f083289": "Enfocar la siguiente área de trabajo",
   "b67bb846c01caafa": "Enfocar el área de trabajo anterior",
@@ -7882,8 +7906,6 @@
   "8df5e79b235d946a": ["Regenerando… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Regenerar títulos (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Desfijar (", ["count"], ")"],
-  "652b166e9c350086": "Aprobación pendiente",
-  "1fa6718f54a57470": "Esperando respuesta",
   "058666c8064ee0d4": "Solicitud de invitado",
   "81637e5d81ca080e": "Conectando",
   "290697130e4e1406": "Reconectando",
@@ -7971,6 +7993,7 @@
     ]
   ],
   "a23adc330fb9a3a3": "Mostrar menos",
+  "6c0cbb43e05b3a05": "Needs you",
   "1c8202dc72ed807c": "Fijados",
   "3b9253caa570fffe": "Activos",
   "abfca5724188e907": "En curso",
@@ -8402,7 +8425,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8411,7 +8438,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8676,6 +8707,8 @@
   "b342eb56e62beedd": "Según los ajustes",
   "8f769eaef1b7d7e8": "Nunca",
   "53f81ff92ff07943": "ID del hilo",
+  "1ee864a39c28eeb6": "Conversation",
+  "010ebbce24453da2": "Full chat",
   "875235e18aff9e7e": "Archivar hilo",
   "22cdd22bba830acc": "Eliminar",
   "6ac6617c5cc58099": "Falló la generación del título.",
@@ -9072,6 +9105,19 @@
       }
     ]
   ],
+  "1fe0bca0e9a9eb4e": "Clipboard API is unavailable while copying the chat.",
+  "bd718ff67a7e2f20": "Failed to copy the chat to the clipboard.",
+  "c0424b4107b7da04": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Copied ", ["count"], " message"],
+        "other": ["Copied ", ["count"], " messages"]
+      }
+    ]
+  ],
+  "de4d22aff8448cca": "Could not copy chat",
   "7bd8c69e96c39d0f": "La API del portapapeles no está disponible al copiar el enlace de la pull request.",
   "094eb44f1a7fd0a1": "No se pudo copiar el enlace de la pull request al portapapeles.",
   "4bb536911ff6387f": "La API del portapapeles no está disponible al copiar el hilo.",
@@ -9168,6 +9214,7 @@
       }
     ]
   ],
+  "79b82e8d4324d37f": "No thread needs you",
   "81f473568aa60ee9": ["Micrófono ", ["number"]],
   "a4f79a86f16abbaf": "La transcripción de voz no está preparada.",
   "23b31ad724242aba": "Falló el procesamiento del micrófono.",
@@ -9823,6 +9870,16 @@
   "5c40f1cc9782862d": "Clic para mostrar la cuenta",
   "e8077c880effb48e": "Clic para ocultar la cuenta",
   "6df4c22a9ae17336": "Gestionar uso",
+  "46e7ce31cc7f2379": ["Last turn output speed: ", ["rate"], " tokens per second"],
+  "4e93398187ffe236": [["rate"], " tok/s"],
+  "05b098402cda198b": ["Last turn: ", ["tokens"], " output tokens in ", ["seconds"], " s"],
+  "8ec443e3bc98ef41": "Model time only. Tool runs and waits for you are left out.",
+  "8725acd330e4c1e4": "Whole turn time. Tool runs and waits for you are included.",
+  "3587326853bf3e5c": ["Context: ", ["used"], " / ", ["max"], " tokens (", ["percent"], "%)"],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "180a6369f4cca57d": "Copy chat as Markdown",
+  "462629a3fce48d47": "Copy conversation",
+  "274a952a17cb6cbd": "Copy full chat",
   "afdcf9a76edcdcff": [["additions"], " adiciones, ", ["deletions"], " eliminaciones"],
   "4c363d865e9f082e": "Elige un proyecto",
   "348af08b0abfeedd": "Añade un proyecto",
@@ -11108,6 +11165,7 @@
     ["scriptName"],
     ". Mostrar el progreso."
   ],
+  "b74e4f34a4726ca7": "Waiting for you",
   "ff6edf13509031be": "Configurando el worktree…",
   "eb06160a98c4dd18": [
     "Trabajando durante ",
@@ -13630,7 +13688,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -15287,7 +15355,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15320,10 +15395,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -16016,7 +16105,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -17487,6 +17585,7 @@
   "b81f5fc9003057ee": "Hilo: turno anterior",
   "173fd40dfa216f55": "Hilo: turno siguiente",
   "30d79ff11cedf981": "Hilo: Alternar entre leído y no leído",
+  "3a23d73a3a244890": "Thread: Next That Needs You",
   "f3d8f81de0f3f663": "Hilo: resolver",
   "81af34b9e2bb4ed7": "Hilo: fijar",
   "8298dd9ebe225f36": "Hilo: regenerar título",
@@ -21582,7 +21681,7 @@
   "a64bf8a49e0b84ca": "Trabajando",
   "9842880493c5d4b3": "Esperando",
   "4e36ecfa529e06a6": "Aprobación",
-  "853f8ef3cf7eddc8": "Respuesta",
+  "4db1120a9fdd6140": "Question",
   "6a2627f2d443b9d1": "Solicitud",
   "4e2cda7e59c8b279": "Limitado",
   "f2c2d92538d121a6": "Falló",
@@ -23728,8 +23827,21 @@
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" a través de ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " a través de ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
@@ -23753,11 +23865,21 @@
     " en la configuración de Control de versiones."
   ],
   "a21254b9f28477f8": ["Cuenta de ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Predeterminada (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Predeterminada (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Predeterminada",
   "9074ac3bf0bf490a": [
     "Este inicio de sesión ya no está activo, así que ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa la cuenta predeterminada."
   ],
   "4e1b110c75783939": "Quitar anulación",

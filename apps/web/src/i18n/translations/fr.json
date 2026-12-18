@@ -1413,6 +1413,26 @@
       }
     ]
   ],
+  "9e332b03b9a2e3e1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Managed background processes ", ["count"], " time"],
+        "other": ["Managed background processes ", ["count"], " times"]
+      }
+    ]
+  ],
+  "8cc73a43e25a8768": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to manage background processes ", ["count"], " time"],
+        "other": ["Tried to manage background processes ", ["count"], " times"]
+      }
+    ]
+  ],
   "52e7d684c3a53745": [
     [
       "count",
@@ -3653,6 +3673,7 @@
   "82aeb2358dc16045": ["En attente de ", ["groups"]],
   "1bd9dfcadea4c554": ["Exécution de ", ["groups"]],
   "4b4347a583a51a97": "Attend ton action",
+  "32b1b93f252b6bee": "Needs answer",
   "2b33fbdee40824e8": "Attend ton action",
   "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "d0a56145cb89b208": "En attente d’un sous-agent",
@@ -6758,6 +6779,8 @@
   "0a11016604287688": "Rechercher dans la page du navigateur",
   "1e4799a24780496c": "Copier le lien du prompt",
   "e7c030ee935e6eff": "Copier le lien du prompt avec le dépôt et le modèle",
+  "53b976f5299cbb67": "Copy conversation",
+  "aa820c04a38e7245": "Copy full chat",
   "646a8bc95b317f8c": "Copier le fil",
   "a9d175e987c826db": "Associer une pull request au fil",
   "521642b9445bb6f1": "Afficher les éléments associés",
@@ -6772,6 +6795,7 @@
   "6e63446be265174c": "Ouvrir les tickets",
   "c239ef746faef305": "Utiliser T3 Code dans une autre app (MCP)",
   "c4a57796810f295b": "Ouvrir les workflows",
+  "ece249f75b6aff03": "Go to next thread that needs you",
   "cb786d50180baabf": "Ouvrir l’utilisation",
   "43bf8f748f083289": "Activer la zone de travail suivante",
   "b67bb846c01caafa": "Activer la zone de travail précédente",
@@ -7929,8 +7953,6 @@
   "8df5e79b235d946a": ["Régénération… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Régénérer les titres (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Désépingler (", ["count"], ")"],
-  "652b166e9c350086": "Approbation en attente",
-  "1fa6718f54a57470": "Réponse attendue",
   "058666c8064ee0d4": "Demande d’invité",
   "81637e5d81ca080e": "Connexion",
   "290697130e4e1406": "Reconnexion",
@@ -8018,6 +8040,7 @@
     ]
   ],
   "a23adc330fb9a3a3": "Afficher moins",
+  "6c0cbb43e05b3a05": "Needs you",
   "1c8202dc72ed807c": "Épinglés",
   "3b9253caa570fffe": "Actifs",
   "abfca5724188e907": "En cours",
@@ -8449,7 +8472,11 @@
           [
             "term",
             "select",
-            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "demande de modification",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8458,7 +8485,11 @@
           [
             "term",
             "select",
-            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8723,6 +8754,8 @@
   "b342eb56e62beedd": "Suivre les paramètres",
   "8f769eaef1b7d7e8": "Jamais",
   "53f81ff92ff07943": "ID du fil",
+  "1ee864a39c28eeb6": "Conversation",
+  "010ebbce24453da2": "Full chat",
   "875235e18aff9e7e": "Archiver le fil",
   "22cdd22bba830acc": "Supprimer",
   "6ac6617c5cc58099": "Échec de la génération du titre.",
@@ -9129,6 +9162,19 @@
       }
     ]
   ],
+  "1fe0bca0e9a9eb4e": "Clipboard API is unavailable while copying the chat.",
+  "bd718ff67a7e2f20": "Failed to copy the chat to the clipboard.",
+  "c0424b4107b7da04": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Copied ", ["count"], " message"],
+        "other": ["Copied ", ["count"], " messages"]
+      }
+    ]
+  ],
+  "de4d22aff8448cca": "Could not copy chat",
   "7bd8c69e96c39d0f": "L’API Presse-papiers n’est pas disponible pour copier le lien de la pull request.",
   "094eb44f1a7fd0a1": "Impossible de copier le lien de la pull request dans le presse-papiers.",
   "4bb536911ff6387f": "L’API Presse-papiers n’est pas disponible pour copier le fil.",
@@ -9230,6 +9276,7 @@
       }
     ]
   ],
+  "79b82e8d4324d37f": "No thread needs you",
   "81f473568aa60ee9": ["Micro ", ["number"]],
   "a4f79a86f16abbaf": "La transcription vocale n’est pas prête.",
   "23b31ad724242aba": "Échec du traitement du micro.",
@@ -9893,6 +9940,16 @@
   "5c40f1cc9782862d": "Cliquez pour afficher le compte",
   "e8077c880effb48e": "Cliquez pour masquer le compte",
   "6df4c22a9ae17336": "Gérer l’utilisation",
+  "46e7ce31cc7f2379": ["Last turn output speed: ", ["rate"], " tokens per second"],
+  "4e93398187ffe236": [["rate"], " tok/s"],
+  "05b098402cda198b": ["Last turn: ", ["tokens"], " output tokens in ", ["seconds"], " s"],
+  "8ec443e3bc98ef41": "Model time only. Tool runs and waits for you are left out.",
+  "8725acd330e4c1e4": "Whole turn time. Tool runs and waits for you are included.",
+  "3587326853bf3e5c": ["Context: ", ["used"], " / ", ["max"], " tokens (", ["percent"], "%)"],
+  "da40b3b52a1803dc": [["percent"], "%"],
+  "180a6369f4cca57d": "Copy chat as Markdown",
+  "462629a3fce48d47": "Copy conversation",
+  "274a952a17cb6cbd": "Copy full chat",
   "afdcf9a76edcdcff": [["additions"], " ajouts, ", ["deletions"], " suppressions"],
   "4c363d865e9f082e": "Choisir un projet",
   "348af08b0abfeedd": "Ajouter un projet",
@@ -11185,6 +11242,7 @@
     ["scriptName"],
     ". Afficher la progression."
   ],
+  "b74e4f34a4726ca7": "Waiting for you",
   "ff6edf13509031be": "Configuration du worktree…",
   "eb06160a98c4dd18": [
     "Travaille depuis ",
@@ -13706,7 +13764,17 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " veut fusionner dans ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15365,7 +15433,14 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
-  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "associée",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15398,10 +15473,24 @@
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " associée"],
+        "other": [["count"], " associées"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ouverte"],
+        "other": [["count"], " ouvertes"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -16097,7 +16186,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -17580,6 +17678,7 @@
   "b81f5fc9003057ee": "Fil : tour précédent",
   "173fd40dfa216f55": "Fil : tour suivant",
   "30d79ff11cedf981": "Fil : Basculer entre lu et non lu",
+  "3a23d73a3a244890": "Thread: Next That Needs You",
   "f3d8f81de0f3f663": "Fil : clore",
   "81af34b9e2bb4ed7": "Fil : épingler",
   "8298dd9ebe225f36": "Fil : régénérer le titre",
@@ -21703,7 +21802,7 @@
   "a64bf8a49e0b84ca": "En cours",
   "9842880493c5d4b3": "En attente",
   "4e36ecfa529e06a6": "Approbation",
-  "853f8ef3cf7eddc8": "Réponse",
+  "4db1120a9fdd6140": "Question",
   "6a2627f2d443b9d1": "Demande",
   "4e2cda7e59c8b279": "Limité",
   "f2c2d92538d121a6": "Échec",
@@ -23836,8 +23935,21 @@
   "a0a40e4f3b7652dd": ["Entrées du ", ["label"]],
   "6bfbb7478e35f0f6": "dictionnaire",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "c626556267b04869": "La dictée n’a pas été envoyée. Sécurisez ou retirez les clés du brouillon d’origine, puis renvoyez-le.",
@@ -23861,11 +23973,21 @@
     " dans les réglages de Gestion de versions."
   ],
   "a21254b9f28477f8": ["Compte ", ["label"], " pour ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Par défaut (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Par défaut (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Par défaut",
   "9074ac3bf0bf490a": [
     "Cet identifiant n’est plus connecté, ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " utilise donc le compte par défaut."
   ],
   "4e1b110c75783939": "Supprimer le remplacement",
